@@ -1,0 +1,1323 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>Campus Connect — LPU Full Dashboard</title>
+  <link rel="stylesheet" href="desktop-styles.css">
+  <!-- Local Offline Leaflet Engine (Zero External Dependencies) -->
+  <link rel="stylesheet" href="lib/leaflet/leaflet.css"/>
+  <script src="lib/leaflet/leaflet.js"></script>
+
+  <link rel="icon" href="data:image/svg+xml,<svg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 24 24' fill='%231c64f2'><path d='M12 2L1 7l11 5 9-4.09V17h2V7L12 2z'/></svg>">
+</head>
+<body>
+
+  <!-- ═══ TOP NAVIGATION BAR ═══ -->
+  <header class="topbar">
+    <div class="topbar-left">
+      <div class="brand-logo">
+        <svg width="22" height="22" viewBox="0 0 24 24" fill="none" stroke="#1c64f2" stroke-width="2.2">
+          <path d="M22 10v6M2 10l10-5 10 5-10 5z"/>
+          <path d="M6 12v5c3 3 9 3 12 0v-5"/>
+        </svg>
+        <span class="brand-text">Campus Connect</span>
+      </div>
+      <button class="campus-pill" id="campusPill" onclick="App.toggleCampusSwitcher()">
+        <span id="currentCampusName">LPU Main Campus</span>
+        <svg width="12" height="12" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.5"><polyline points="6 9 12 15 18 9"/></svg>
+      </button>
+    </div>
+    <div class="topbar-right">
+      <!-- Trilingual Language Switcher (EN / HI / PA) -->
+      <div class="lang-switcher" style="display:inline-flex;background:#f1f5f9;border-radius:10px;padding:2px;border:1px solid #e2e8f0;gap:2px;">
+        <button onclick="App.setLanguage('en')" id="lang-en" class="lang-btn active" style="padding:4px 9px;border-radius:8px;font-size:11px;font-weight:800;border:none;background:#ea580c;color:#fff;cursor:pointer;">EN</button>
+        <button onclick="App.setLanguage('hi')" id="lang-hi" class="lang-btn" style="padding:4px 9px;border-radius:8px;font-size:11px;font-weight:800;border:none;background:transparent;color:#475569;cursor:pointer;">हिंदी</button>
+        <button onclick="App.setLanguage('pa')" id="lang-pa" class="lang-btn" style="padding:4px 9px;border-radius:8px;font-size:11px;font-weight:800;border:none;background:transparent;color:#475569;cursor:pointer;">ਪੰਜਾਬੀ</button>
+      </div>
+      <button class="campus-pill" onclick="App.toggleDarkMode()" id="darkModeBtn" title="Toggle Dark / Light Mode" style="font-size:12px;padding:5px 10px;">🌙 Dark</button>
+      <button class="campus-pill" onclick="App.openLoginModal()" id="authUserBadge" style="background:#fff7ed;color:#c2410c;border-color:#fed7aa;font-weight:700;font-size:11px;" title="Switch UMS Account / Role">🔐 12204892</button>
+      <a href="index.html" class="campus-pill" style="background:#eff6ff;color:#1c64f2;font-weight:700;border-color:#bfdbfe;text-decoration:none;" title="Switch to Mobile UI Prototype">📱 Mobile UI ↗</a>
+      <button class="topbar-icon-btn" onclick="App.toggleNotifications()" id="bellBtn">
+        <svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M18 8A6 6 0 0 0 6 8c0 7-3 9-3 9h18s-3-2-3-9"/><path d="M13.73 21a2 2 0 0 1-3.46 0"/></svg>
+        <span class="notif-dot" id="notifDot"></span>
+      </button>
+      <button class="avatar-btn" onclick="App.toggleProfile()" title="Profile & UMS Session">
+        <span id="topbarAvatarInitials">AD</span>
+      </button>
+    </div>
+  </header>
+
+  <!-- ═══ CAMPUS SWITCHER DROPDOWN ═══ -->
+  <div class="campus-switcher-dropdown" id="campusSwitcher">
+    <div class="cs-option active" onclick="App.setCampus('LPU Main Campus')">
+      <span class="cs-dot"></span> LPU Main Campus
+    </div>
+    <div class="cs-option" onclick="App.setCampus('LPU North Campus')">
+      <span class="cs-dot"></span> LPU North Campus
+    </div>
+    <div class="cs-option" onclick="App.setCampus('LPU City Campus')">
+      <span class="cs-dot"></span> LPU City Campus
+    </div>
+  </div>
+
+  <!-- ═══ MAIN LAYOUT: SIDEBAR + CENTER + RIGHT PANEL ═══ -->
+  <div class="main-layout">
+
+    <!-- LEFT SIDEBAR (Desktop only) -->
+    <aside class="sidebar" id="sidebar">
+      <nav class="sidebar-nav">
+        <button class="sidebar-item active" data-section="dashboard" onclick="App.navigateTo('dashboard')">
+          <svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><rect x="3" y="3" width="7" height="7" rx="1"/><rect x="14" y="3" width="7" height="7" rx="1"/><rect x="14" y="14" width="7" height="7" rx="1"/><rect x="3" y="14" width="7" height="7" rx="1"/></svg>
+          <span data-i18n="dashboard">Dashboard</span>
+        </button>
+        <button class="sidebar-item" data-section="indoor" onclick="App.navigateTo('indoor')">
+          <svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><rect x="3" y="3" width="18" height="18" rx="2"/><path d="M9 3v18"/><path d="M15 9h6"/><path d="M15 15h6"/></svg>
+          <span data-i18n="indoorNav">Indoor Nav</span>
+          <span class="sidebar-badge" style="background:#ea580c;color:#fff;">A*</span>
+        </button>
+        <button class="sidebar-item" data-section="map" onclick="App.navigateTo('map')">
+          <svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><polygon points="1 6 1 22 8 18 16 22 23 18 23 2 16 6 8 2 1 6"/><line x1="8" y1="2" x2="8" y2="18"/><line x1="16" y1="6" x2="16" y2="22"/></svg>
+          <span data-i18n="outdoorMap">Campus Map</span>
+        </button>
+        <button class="sidebar-item" data-section="social" onclick="App.navigateTo('social')">
+          <svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><rect x="2" y="2" width="20" height="20" rx="5"/><circle cx="12" cy="12" r="4"/><circle cx="17.5" cy="6.5" r="1"/></svg>
+          <span data-i18n="socialFeed">Campus Social</span>
+          <span class="sidebar-badge" style="background:#ec4899;color:#fff;">Live</span>
+        </button>
+        <button class="sidebar-item" data-section="groups" onclick="App.navigateTo('groups')">
+          <svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M17 21v-2a4 4 0 0 0-4-4H5a4 4 0 0 0-4 4v2"/><circle cx="9" cy="7" r="4"/><path d="M23 21v-2a4 4 0 0 0-3-3.87"/><path d="M16 3.13a4 4 0 0 1 0 7.75"/></svg>
+          <span data-i18n="messenger">Messenger</span>
+          <span class="sidebar-badge" id="sidebarUnreadBadge">5</span>
+        </button>
+        <button class="sidebar-item" data-section="directory" onclick="App.navigateTo('directory')">
+          <svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M4 19.5A2.5 2.5 0 0 1 6.5 17H20"/><path d="M6.5 2H20v20H6.5A2.5 2.5 0 0 1 4 19.5v-15A2.5 2.5 0 0 1 6.5 2z"/></svg>
+          <span data-i18n="facultyDirectory">Faculty</span>
+        </button>
+        <button class="sidebar-item" data-section="timetable" onclick="App.navigateTo('timetable')">
+          <svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><rect x="3" y="4" width="18" height="18" rx="2"/><line x1="16" y1="2" x2="16" y2="6"/><line x1="8" y1="2" x2="8" y2="6"/><line x1="3" y1="10" x2="21" y2="10"/></svg>
+          <span data-i18n="umsPortal">UMS & Timetable</span>
+        </button>
+        <button class="sidebar-item" data-section="events" onclick="App.navigateTo('events')">
+          <svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><polygon points="12 2 15.09 8.26 22 9.27 17 14.14 18.18 21.02 12 17.77 5.82 21.02 7 14.14 2 9.27 8.91 8.26 12 2"/></svg>
+          <span>Events</span>
+        </button>
+        <button class="sidebar-item" data-section="services" onclick="App.navigateTo('services')">
+          <svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><circle cx="12" cy="12" r="3"/><path d="M19.4 15a1.65 1.65 0 0 0 .33 1.82l.06.06a2 2 0 0 1 0 2.83 2 2 0 0 1-2.83 0l-.06-.06a1.65 1.65 0 0 0-1.82-.33 1.65 1.65 0 0 0-1 1.51V21a2 2 0 0 1-2 2 2 2 0 0 1-2-2v-.09A1.65 1.65 0 0 0 9 19.4a1.65 1.65 0 0 0-1.82.33l-.06.06a2 2 0 0 1-2.83 0 2 2 0 0 1 0-2.83l.06-.06A1.65 1.65 0 0 0 4.68 15a1.65 1.65 0 0 0-1.51-1H3a2 2 0 0 1-2-2 2 2 0 0 1 2-2h.09A1.65 1.65 0 0 0 4.6 9a1.65 1.65 0 0 0-.33-1.82l-.06-.06a2 2 0 0 1 0-2.83 2 2 0 0 1 2.83 0l.06.06A1.65 1.65 0 0 0 9 4.68a1.65 1.65 0 0 0 1-1.51V3a2 2 0 0 1 2-2 2 2 0 0 1 2 2v.09a1.65 1.65 0 0 0 1 1.51 1.65 1.65 0 0 0 1.82-.33l.06-.06a2 2 0 0 1 2.83 0 2 2 0 0 1 0 2.83l-.06.06a1.65 1.65 0 0 0-.33 1.82V9a1.65 1.65 0 0 0 1.51 1H21a2 2 0 0 1 2 2 2 2 0 0 1-2 2h-.09a1.65 1.65 0 0 0-1.51 1z"/></svg>
+          <span>Services</span>
+        </button>
+      </nav>
+      <div class="sidebar-footer">
+        <div style="display:flex;align-items:center;gap:10px;padding:10px;border-radius:12px;background:rgba(234,88,12,0.08);border:1px solid rgba(234,88,12,0.2);margin-bottom:8px;cursor:pointer;" onclick="App.openLoginModal()">
+          <div style="width:32px;height:32px;border-radius:10px;background:linear-gradient(135deg,#ea580c,#f97316);color:#fff;display:flex;align-items:center;justify-content:center;font-weight:800;font-size:12px;" id="sidebarAvatarInitials">AD</div>
+          <div style="min-width:0;flex:1;">
+            <div style="font-size:12px;font-weight:800;white-space:nowrap;overflow:hidden;text-overflow:ellipsis;" id="sidebarUserName">Alex Devgan</div>
+            <div style="font-size:10px;color:#64748b;" id="sidebarUserMeta">Reg 12204892 · K22GF</div>
+          </div>
+        </div>
+        <div class="sidebar-version-link">
+          <a href="index.html" title="Open Figma Mobile UI version">📱 Mobile UI Version</a>
+        </div>
+      </div>
+    </aside>
+
+    <!-- ═══ CENTER STREAM ═══ -->
+    <main class="center-stream" id="centerStream">
+
+      <!-- SECTION: DASHBOARD (default) -->
+      <div class="section-view active" id="sectionDashboard">
+
+        <!-- Greeting -->
+        <div class="greeting-block">
+          <div>
+            <h1 class="greeting-title" id="greetingTitle">Good morning, Alex 👋</h1>
+            <p class="greeting-sub">Your campus, all connected.</p>
+          </div>
+          <div class="greeting-date" id="greetingDate"></div>
+        </div>
+
+        <!-- Campus Buzz Stories -->
+        <div class="stories-section">
+          <div class="stories-scroll" id="storiesScroll">
+            <!-- Filled by JS -->
+          </div>
+        </div>
+
+        <!-- Search Card -->
+        <div class="search-card">
+          <div class="search-input-wrap">
+            <svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="#94a3b8" stroke-width="2"><circle cx="11" cy="11" r="8"/><line x1="21" y1="21" x2="16.65" y2="16.65"/></svg>
+            <input type="text" id="searchField" placeholder="Where do you want to go?" oninput="App.filterDestinations()" onfocus="App.showSearchResults(true)" onblur="setTimeout(()=>App.showSearchResults(false),200)">
+          </div>
+          <div class="search-results" id="searchResults"></div>
+          <div class="search-chips" id="searchChips">
+            <button class="chip" onclick="App.chipSearch('Library')">📚 Library</button>
+            <button class="chip" onclick="App.chipSearch('Academic Block')">🏛️ Academic Block</button>
+            <button class="chip" onclick="App.chipSearch('Cafeteria')">☕ Cafeteria</button>
+            <button class="chip" onclick="App.chipSearch('Sports Complex')">🏀 Sports Complex</button>
+          </div>
+        </div>
+
+        <!-- Quick Actions Grid -->
+        <div class="quick-actions-grid">
+          <div class="qa-card" onclick="App.navigateTo('map')">
+            <div class="qa-icon" style="background:linear-gradient(135deg,#3b82f6,#1d4ed8);">
+              <svg width="22" height="22" viewBox="0 0 24 24" fill="none" stroke="#fff" stroke-width="2"><polygon points="3 11 22 2 13 21 11 13 3 11"/></svg>
+            </div>
+            <span class="qa-label">Navigate</span>
+          </div>
+          <div class="qa-card" onclick="App.navigateTo('directory')">
+            <div class="qa-icon" style="background:linear-gradient(135deg,#8b5cf6,#6d28d9);">
+              <svg width="22" height="22" viewBox="0 0 24 24" fill="none" stroke="#fff" stroke-width="2"><path d="M20 21v-2a4 4 0 0 0-4-4H8a4 4 0 0 0-4 4v2"/><circle cx="12" cy="7" r="4"/></svg>
+            </div>
+            <span class="qa-label">Find a Person</span>
+          </div>
+          <div class="qa-card" onclick="App.navigateTo('groups')">
+            <div class="qa-icon" style="background:linear-gradient(135deg,#10b981,#047857);">
+              <svg width="22" height="22" viewBox="0 0 24 24" fill="none" stroke="#fff" stroke-width="2"><path d="M17 21v-2a4 4 0 0 0-4-4H5a4 4 0 0 0-4 4v2"/><circle cx="9" cy="7" r="4"/><path d="M23 21v-2a4 4 0 0 0-3-3.87"/><path d="M16 3.13a4 4 0 0 1 0 7.75"/></svg>
+            </div>
+            <span class="qa-label">Campus Groups</span>
+          </div>
+          <div class="qa-card" onclick="App.navigateTo('timetable')">
+            <div class="qa-icon" style="background:linear-gradient(135deg,#f59e0b,#d97706);">
+              <svg width="22" height="22" viewBox="0 0 24 24" fill="none" stroke="#fff" stroke-width="2"><rect x="3" y="4" width="18" height="18" rx="2"/><line x1="16" y1="2" x2="16" y2="6"/><line x1="8" y1="2" x2="8" y2="6"/><line x1="3" y1="10" x2="21" y2="10"/></svg>
+            </div>
+            <span class="qa-label">Timetable</span>
+          </div>
+          <div class="qa-card" onclick="App.navigateTo('events')">
+            <div class="qa-icon" style="background:linear-gradient(135deg,#ec4899,#be185d);">
+              <svg width="22" height="22" viewBox="0 0 24 24" fill="none" stroke="#fff" stroke-width="2"><polygon points="12 2 15.09 8.26 22 9.27 17 14.14 18.18 21.02 12 17.77 5.82 21.02 7 14.14 2 9.27 8.91 8.26 12 2"/></svg>
+            </div>
+            <span class="qa-label">Events</span>
+          </div>
+          <div class="qa-card" onclick="App.openModal('helpdesk')">
+            <div class="qa-icon" style="background:linear-gradient(135deg,#64748b,#334155);">
+              <svg width="22" height="22" viewBox="0 0 24 24" fill="none" stroke="#fff" stroke-width="2"><circle cx="12" cy="12" r="10"/><path d="M9.09 9a3 3 0 0 1 5.83 1c0 2-3 3-3 3"/><line x1="12" y1="17" x2="12.01" y2="17"/></svg>
+            </div>
+            <span class="qa-label">Help Desk</span>
+          </div>
+        </div>
+
+        <!-- Food Radar -->
+        <div class="content-card">
+          <div class="card-header-row">
+            <h3>🍕 Campus Food Radar</h3>
+            <span class="see-all" onclick="App.notify('Full food court listing')">See all</span>
+          </div>
+          <div class="food-radar-grid">
+            <div class="food-spot" onclick="App.notify('Lovely Sweets — Gate 1 · Open till 10 PM')">
+              <div class="food-spot-emoji">🍬</div>
+              <div class="food-spot-name">Lovely Sweets</div>
+              <div class="food-spot-loc">Gate 1 • ₹₹</div>
+              <div class="food-spot-rating">★★★★★ 4.6</div>
+            </div>
+            <div class="food-spot" onclick="App.notify('Block 28 Canteen — South Campus')">
+              <div class="food-spot-emoji">🍛</div>
+              <div class="food-spot-name">Block 28 Canteen</div>
+              <div class="food-spot-loc">South Wing • ₹</div>
+              <div class="food-spot-rating">★★★★☆ 4.2</div>
+            </div>
+            <div class="food-spot" onclick="App.notify('Nepali Swaad — Law Gate · Open till 11 PM')">
+              <div class="food-spot-emoji">🥟</div>
+              <div class="food-spot-name">Nepali Swaad</div>
+              <div class="food-spot-loc">Law Gate • ₹</div>
+              <div class="food-spot-rating">★★★★★ 4.8</div>
+            </div>
+            <div class="food-spot" onclick="App.notify('Uni-Mall Food Court — 20+ outlets')">
+              <div class="food-spot-emoji">🍔</div>
+              <div class="food-spot-name">Uni-Mall Court</div>
+              <div class="food-spot-loc">Uni-Mall • ₹₹₹</div>
+              <div class="food-spot-rating">★★★★☆ 4.1</div>
+            </div>
+          </div>
+        </div>
+
+        <!-- Announcements -->
+        <div class="content-card announcement-card">
+          <div class="card-header-row">
+            <h3>📢 Campus Updates</h3>
+            <span class="see-all" onclick="App.openModal('announcements')">All updates</span>
+          </div>
+          <div class="announcement-item">
+            <div class="announcement-badge">NEW</div>
+            <div>
+              <h4>YouthVibe 2026 Registration Open</h4>
+              <p>Annual cultural fest — register by Nov 25 for early-bird passes. Star nights, battle of bands, and 50+ events across 5 days.</p>
+              <span class="announcement-date">Nov 15, 2026</span>
+            </div>
+          </div>
+          <div class="announcement-item">
+            <div class="announcement-badge" style="background:#10b981;">INFO</div>
+            <div>
+              <h4>Winter Exam Schedule Released</h4>
+              <p>End-semester examinations start Dec 10. Download hall tickets from UMS portal.</p>
+              <span class="announcement-date">Nov 12, 2026</span>
+            </div>
+          </div>
+        </div>
+
+        <!-- My Groups Preview -->
+        <div class="content-card">
+          <div class="card-header-row">
+            <h3>👥 My Groups</h3>
+            <span class="see-all" onclick="App.navigateTo('groups')">View all</span>
+          </div>
+          <div class="groups-list" id="groupsList">
+            <!-- Filled by JS -->
+          </div>
+        </div>
+
+        <!-- Faculty Spotlight -->
+        <div class="content-card">
+          <div class="card-header-row">
+            <h3>🎓 People Spotlight</h3>
+            <span class="see-all" onclick="App.navigateTo('directory')">Full directory</span>
+          </div>
+          <p class="demo-label">Demo profiles — not real university staff</p>
+          <div class="faculty-cards-row" id="facultySpotlight">
+            <!-- Filled by JS -->
+          </div>
+        </div>
+
+        <!-- Social & Useful Links -->
+        <div class="content-card">
+          <div class="card-header-row">
+            <h3>🔗 Social & Useful Links</h3>
+          </div>
+          <p class="demo-label">External links — campus admin can configure actual URLs</p>
+          <div class="social-links-grid">
+            <a class="social-link-item" href="https://wa.me/" target="_blank" rel="noopener">
+              <span class="social-icon" style="background:#25D366;">💬</span>
+              <span>WhatsApp</span>
+            </a>
+            <a class="social-link-item" href="https://instagram.com/" target="_blank" rel="noopener">
+              <span class="social-icon" style="background:linear-gradient(135deg,#f09433,#e6683c,#dc2743,#cc2366,#bc1888);">📸</span>
+              <span>Instagram</span>
+            </a>
+            <a class="social-link-item" href="#" onclick="App.openModal('university-portal');return false;">
+              <span class="social-icon" style="background:#0f172a;">🏛️</span>
+              <span>LPU Website</span>
+            </a>
+            <a class="social-link-item" href="mailto:student@lpu.co.in">
+              <span class="social-icon" style="background:#ea4335;">📧</span>
+              <span>Email</span>
+            </a>
+            <a class="social-link-item" href="#" onclick="App.navigateTo('map');return false;">
+              <span class="social-icon" style="background:#4285f4;">🗺️</span>
+              <span>Maps</span>
+            </a>
+          </div>
+        </div>
+
+        <!-- Campus Services Strip -->
+        <div class="services-strip">
+          <div class="service-chip" onclick="App.openModal('service-library')">📚 Library</div>
+          <div class="service-chip" onclick="App.openModal('service-transport')">🚌 Transport</div>
+          <div class="service-chip" onclick="App.openModal('service-hostel')">🏠 Hostel</div>
+          <div class="service-chip" onclick="App.openModal('service-canteen')">🍽️ Canteen</div>
+          <div class="service-chip" onclick="App.openModal('service-emergency')">🚨 Emergency</div>
+        </div>
+
+      </div>
+
+      <!-- SECTION: MAP -->
+      <div class="section-view" id="sectionMap">
+        <div class="section-back-row" style="display:flex;align-items:center;justify-content:space-between;margin-bottom:14px;">
+          <div style="display:flex;align-items:center;gap:12px;">
+            <button class="back-btn" onclick="App.navigateTo('dashboard')">← Back</button>
+            <h2 style="margin:0;font-size:18px;">LPU Campus Map & Walking Navigator</h2>
+          </div>
+          <div style="display:flex;gap:8px;">
+            <button class="campus-pill" onclick="App.toggleMapLayer()" id="mapLayerBtn" style="font-size:11px;">🛰️ Satellite</button>
+            <button class="campus-pill" onclick="App.locateUserOnMap()" style="font-size:11px;background:#eff6ff;color:#1c64f2;border-color:#93c5fd;">🎯 Locate Me</button>
+          </div>
+        </div>
+
+        <!-- Point-to-Point Campus Journey Planner with Direct External Map Launcher -->
+        <div class="route-planner-card" style="background:#ffffff;border:1px solid #e2e8f0;border-radius:16px;padding:16px 20px;margin-bottom:14px;box-shadow:0 4px 16px rgba(0,0,0,0.04);">
+          <div style="display:flex;align-items:center;justify-content:space-between;margin-bottom:12px;flex-wrap:wrap;gap:8px;">
+            <div style="display:flex;align-items:center;gap:8px;">
+              <span style="font-size:18px;">📍</span>
+              <strong style="font-size:14px;color:#0f172a;">Campus Journey Planner & Direct Map Launcher</strong>
+              <span style="font-size:10px;background:#e0f2fe;color:#0369a1;padding:2px 8px;border-radius:12px;font-weight:700;">19-Node Dijkstra + OSRM</span>
+            </div>
+            <div style="font-size:11px;color:#64748b;">Search any block, room (38-405), faculty cabin, or hostel</div>
+          </div>
+
+          <div style="display:grid;grid-template-columns:1fr auto 1fr;gap:12px;align-items:center;">
+            <div>
+              <label style="display:block;font-size:11px;font-weight:700;color:#64748b;margin-bottom:4px;">FROM (SEARCH BLOCK, ROOM, HOSTEL OR GPS)</label>
+              <div style="display:flex;align-items:center;gap:6px;background:#f8fafc;border:1px solid #cbd5e1;border-radius:10px;padding:8px 12px;">
+                <span style="color:#059669;font-weight:800;">🟢</span>
+                <input type="text" id="routeOriginInput" list="campusPlannerDatalist" value="Main Gate 1 (NH-44 GT Road)" placeholder="Type block, hostel, GPS, or room..." style="border:none;background:transparent;outline:none;width:100%;font-size:12px;font-weight:600;color:#0f172a;" onchange="App.handlePlannerChange()" />
+              </div>
+            </div>
+
+            <div style="padding-top:16px;">
+              <button onclick="App.swapPlannerLocations()" title="Swap From & To" style="width:36px;height:36px;border-radius:50%;border:1px solid #e2e8f0;background:#f1f5f9;display:flex;align-items:center;justify-content:center;cursor:pointer;font-size:14px;color:#334155;">⇄</button>
+            </div>
+
+            <div>
+              <label style="display:block;font-size:11px;font-weight:700;color:#64748b;margin-bottom:4px;">TO (SEARCH ANY ROOM, CABIN, BLOCK, HOSTEL)</label>
+              <div style="display:flex;align-items:center;gap:6px;background:#f8fafc;border:1px solid #cbd5e1;border-radius:10px;padding:8px 12px;">
+                <span style="color:#ea580c;font-weight:800;">🔴</span>
+                <input type="text" id="routeDestInput" list="campusPlannerDatalist" value="38-405" placeholder="Search 38-405, Dr. Sharma, Unipolis, BH-4..." style="border:none;background:transparent;outline:none;width:100%;font-size:12px;font-weight:600;color:#0f172a;" onchange="App.handlePlannerChange()" oninput="App.handlePlannerChange()" />
+              </div>
+            </div>
+          </div>
+          <datalist id="campusPlannerDatalist"></datalist>
+
+          <div style="display:flex;flex-wrap:wrap;align-items:center;justify-content:space-between;gap:10px;margin-top:14px;padding-top:12px;border-top:1px solid #f1f5f9;">
+            <div style="display:flex;align-items:center;gap:8px;flex-wrap:wrap;">
+              <button onclick="App.routePlannerOnMap()" class="campus-pill" style="background:#ea580c;color:#fff;border:none;font-weight:700;font-size:12px;padding:8px 16px;display:inline-flex;align-items:center;gap:6px;">
+                <span>🚶</span> Route on Campus Map
+              </button>
+              <button onclick="App.openGoogleMapsDirect()" class="campus-pill" style="background:#1a73e8;color:#fff;border:none;font-weight:700;font-size:12px;padding:8px 14px;display:inline-flex;align-items:center;gap:6px;">
+                <span>Google Maps ↗</span>
+              </button>
+              <button onclick="App.openOpenStreetMapDirect()" class="campus-pill" style="background:#059669;color:#fff;border:none;font-weight:700;font-size:12px;padding:8px 14px;display:inline-flex;align-items:center;gap:6px;">
+                <span>OpenStreetMap ↗</span>
+              </button>
+              <button onclick="App.copyMapDeepLink()" class="campus-pill" style="background:#f1f5f9;color:#334155;border:1px solid #cbd5e1;font-weight:700;font-size:11px;padding:8px 12px;">
+                🔗 Copy Link
+              </button>
+            </div>
+
+            <div id="plannerIndoorHandoff" style="display:flex;align-items:center;gap:8px;">
+              <button onclick="App.plannerLaunchIndoor()" class="campus-pill" style="background:#0f172a;color:#fff;border:none;font-weight:700;font-size:12px;padding:8px 16px;display:inline-flex;align-items:center;gap:6px;">
+                <span>🏢</span> Indoor Floor Navigation
+              </button>
+            </div>
+          </div>
+
+          <div id="unifiedJourneyCard" style="display:none;margin-top:12px;padding:12px 14px;border-radius:12px;background:linear-gradient(135deg,#fff7ed,#fef3c7);border:1px solid #fdba74;font-size:12px;color:#9a3412;"></div>
+        </div>
+
+        <!-- Room Search & Building Finder Bar -->
+        <div class="lpu-card-surface" style="background:#fff;border:1px solid #e2e8f0;border-radius:14px;padding:12px;margin-bottom:14px;display:flex;flex-wrap:wrap;align-items:center;gap:10px;box-shadow:0 2px 8px rgba(0,0,0,0.04);">
+          <div style="flex:1;min-width:240px;display:flex;align-items:center;gap:8px;background:#f8fafc;border:1px solid #cbd5e1;border-radius:10px;padding:8px 12px;">
+            <span>🔍</span>
+            <input type="text" id="desktopRoomSearchInput" placeholder="Search room (e.g. 38-405, 34-118) or building..." style="border:none;background:transparent;outline:none;width:100%;font-size:12px;font-weight:600;" oninput="App.handleRoomSearch(this.value)">
+          </div>
+          <div style="display:flex;gap:6px;overflow-x:auto;">
+            <button class="service-chip" onclick="App.filterMapCategory('all')" style="padding:6px 12px;font-size:11px;margin:0;">All</button>
+            <button class="service-chip" onclick="App.filterMapCategory('academic')" style="padding:6px 12px;font-size:11px;margin:0;">Academic Blocks</button>
+            <button class="service-chip" onclick="App.filterMapCategory('hostels')" style="padding:6px 12px;font-size:11px;margin:0;">Hostels (BH & GH)</button>
+            <button class="service-chip" onclick="App.filterMapCategory('dining')" style="padding:6px 12px;font-size:11px;margin:0;">Uni-Mall</button>
+            <button class="service-chip" onclick="App.filterMapCategory('gates')" style="padding:6px 12px;font-size:11px;margin:0;">Main Gates</button>
+          </div>
+        </div>
+
+        <!-- Room Finder Handoff Banner (dynamic) -->
+        <div id="desktopRoomBanner" style="display:none;background:linear-gradient(135deg,#fff7ed,#ffedd5);border:1px solid #fdba74;border-radius:12px;padding:12px 16px;margin-bottom:14px;align-items:center;justify-content:space-between;">
+          <div>
+            <div style="font-weight:800;color:#9a3412;font-size:13px;" id="drbTitle">Room 38-405</div>
+            <div style="color:#c2410c;font-size:11px;" id="drbDesc">Located in Block 38 (CSE), Floor 4. Entrance verified.</div>
+          </div>
+          <div style="display:flex;gap:8px;">
+            <button class="campus-pill" style="background:#ea580c;color:#fff;border:none;font-weight:700;font-size:11px;" onclick="App.routeToSearchedRoom()">🚶 Walk to Entrance</button>
+            <button class="campus-pill" style="background:#0f172a;color:#fff;border:none;font-weight:700;font-size:11px;" onclick="App.enterIndoorMapFromSearch()">🏢 Indoor Map</button>
+          </div>
+        </div>
+
+        <!-- Leaflet Map Container & Floating Directions Card -->
+        <div style="position:relative;width:100%;height:540px;border-radius:16px;overflow:hidden;border:1px solid #cbd5e1;box-shadow:0 4px 20px rgba(0,0,0,0.08);margin-bottom:20px;">
+          <div id="campusLeafletMap" style="width:100%;height:100%;background:#e2e8f0;"></div>
+
+          <!-- Floating Directions Card -->
+          <div id="desktopRouteCard" style="display:none;position:absolute;bottom:16px;left:16px;z-index:1000;background:rgba(255,255,255,0.95);backdrop-filter:blur(8px);border-radius:14px;box-shadow:0 8px 32px rgba(0,0,0,0.2);padding:14px;width:320px;border:1px solid #e2e8f0;font-size:12px;">
+            <div style="display:flex;align-items:center;justify-content:space-between;margin-bottom:8px;">
+              <span style="font-weight:800;color:#ea580c;display:flex;align-items:center;gap:4px;">🚶 Walking Directions</span>
+              <button onclick="App.clearMapRoute()" style="background:none;border:none;cursor:pointer;color:#64748b;font-weight:700;">✕</button>
+            </div>
+            <div style="display:flex;align-items:center;gap:12px;margin-bottom:8px;background:#f8fafc;padding:8px;border-radius:8px;">
+              <div>
+                <span style="font-size:10px;color:#94a3b8;display:block;font-weight:700;">DISTANCE</span>
+                <span style="font-weight:800;color:#0f172a;" id="drcDist">--</span>
+              </div>
+              <div style="height:20px;width:1px;background:#cbd5e1;"></div>
+              <div>
+                <span style="font-size:10px;color:#94a3b8;display:block;font-weight:700;">WALK TIME</span>
+                <span style="font-weight:800;color:#0f172a;" id="drcTime">--</span>
+              </div>
+              <span id="drcEngine" style="margin-left:auto;font-size:9px;background:#dcfce7;color:#166534;font-weight:700;padding:2px 6px;border-radius:4px;">OSRM Foot</span>
+            </div>
+            <div id="drcSteps" style="max-height:160px;overflow-y:auto;font-size:11px;color:#334155;line-height:1.4;">
+            </div>
+
+            <!-- External Map Launchers directly inside Directions Card -->
+            <div style="display:flex;gap:6px;margin-top:10px;padding-top:8px;border-top:1px solid #e2e8f0;">
+              <button onclick="App.openGoogleMapsDirect()" style="flex:1;background:#1a73e8;color:#fff;border:none;border-radius:8px;padding:6px 10px;font-weight:700;font-size:10px;display:flex;align-items:center;justify-content:center;gap:4px;cursor:pointer;" title="Open live walking route in Google Maps website on your laptop">
+                <span>Google Maps ↗</span>
+              </button>
+              <button onclick="App.openOpenStreetMapDirect()" style="flex:1;background:#059669;color:#fff;border:none;border-radius:8px;padding:6px 10px;font-weight:700;font-size:10px;display:flex;align-items:center;justify-content:center;gap:4px;cursor:pointer;" title="Open route in OpenStreetMap website on your laptop">
+                <span>OpenStreetMap ↗</span>
+              </button>
+            </div>
+          </div>
+        </div>
+
+        <div class="map-destinations-list">
+          <h3>Popular Destinations</h3>
+          <div class="dest-grid" id="destGrid">
+            <!-- Filled by JS -->
+          </div>
+        </div>
+      </div>
+
+      <!-- SECTION: GROUPS -->
+            <!-- ═════ INDOOR NAVIGATION (SECTION V CSE PROJECT REPORT) ═════ -->
+      <div class="section-view" id="sectionIndoor">
+        <div class="section-back-row" style="display:flex;align-items:center;justify-content:space-between;margin-bottom:14px;flex-wrap:wrap;gap:10px;">
+          <div style="display:flex;align-items:center;gap:10px;flex-wrap:wrap;">
+            <button class="back-btn" onclick="App.navigateTo('dashboard')">← Dashboard</button>
+            <h2 style="font-size:18px;font-weight:800;margin:0;">LPU University Indoor Navigation Engine</h2>
+            <span style="font-size:10px;background:#ffedd5;color:#c2410c;padding:3px 8px;border-radius:6px;font-weight:800;border:1px solid #fed7aa;">Section V • 6 Buildings • Dijkstra vs A*</span>
+          </div>
+          <div style="display:flex;gap:6px;flex-wrap:wrap;">
+            <button class="chip" onclick="App.setIndoorAlgorithm('a-star')" id="btnAlgoAStar" style="background:#ea580c;color:#fff;font-weight:700;">★ A* Search</button>
+            <button class="chip" onclick="App.setIndoorAlgorithm('dijkstra')" id="btnAlgoDijkstra" style="background:#f1f5f9;color:#475569;font-weight:700;">Dijkstra</button>
+            <button class="chip" onclick="App.toggleIndoorWheelchair()" id="btnIndoorWheelchair" style="background:#f1f5f9;color:#475569;font-weight:700;">♿ Wheelchair</button>
+            <button class="chip" onclick="App.toggleIndoorVoice()" id="btnIndoorVoice" style="background:#f1f5f9;color:#475569;font-weight:700;">🔊 Voice Guide</button>
+            <button class="chip" onclick="App.openIndoorQrModal()" style="background:#eff6ff;color:#1d4ed8;font-weight:700;">📱 QR / Link</button>
+            <button class="chip" onclick="App.openIndoorAdminModal()" style="background:#0f172a;color:#fff;font-weight:700;">⚙️ Admin CRUD</button>
+          </div>
+        </div>
+
+        <div style="position:relative;margin-bottom:12px;">
+          <input type="text" id="indoorRoomSearch" oninput="App.filterIndoorRooms(this.value)" placeholder="🔍 Jump to any room, lab, or cabin across 6 buildings (e.g. 38-405, 38-405B, 35-101, LIB-2F, MALL-FC)..." style="width:100%;padding:10px 14px;border:1px solid #cbd5e1;border-radius:12px;font-size:12px;font-weight:600;background:#fff;" />
+          <div id="indoorRoomSearchResults" style="display:none;position:absolute;top:100%;left:0;right:0;z-index:50;background:#fff;border:1px solid #e2e8f0;border-radius:12px;box-shadow:0 12px 24px rgba(0,0,0,0.12);max-height:220px;overflow-y:auto;margin-top:4px;"></div>
+        </div>
+
+        <div class="lpu-card-surface" style="background:#fff;border:1px solid #e2e8f0;border-radius:16px;padding:16px;margin-bottom:16px;display:grid;grid-template-columns:repeat(auto-fit, minmax(200px, 1fr));gap:12px;box-shadow:0 1px 3px rgba(0,0,0,0.05);">
+          <div>
+            <label style="font-size:11px;font-weight:700;color:#64748b;text-transform:uppercase;display:block;margin-bottom:4px;">Building (6 Modeled)</label>
+            <select id="indoorBuildingSelect" onchange="App.onIndoorBuildingChange(this.value)" style="width:100%;padding:8px 12px;border:1px solid #cbd5e1;border-radius:8px;font-size:13px;font-weight:600;background:#f8fafc;">
+              <option value="block-38">Block 38 (School of CSE)</option>
+              <option value="block-34">Block 34 (School of Business)</option>
+              <option value="block-32">Block 32 (Polytechnic & Design)</option>
+              <option value="block-35">Block 35 (Shanti Devi Auditorium)</option>
+              <option value="central-library">Central Library (Block 14)</option>
+              <option value="uni-mall">Uni-Mall (Shopping & Food)</option>
+            </select>
+          </div>
+          <div>
+            <label style="font-size:11px;font-weight:700;color:#64748b;text-transform:uppercase;display:block;margin-bottom:4px;">Start Location</label>
+            <select id="indoorStartSelect" onchange="App.runIndoorRoute()" style="width:100%;padding:8px 12px;border:1px solid #cbd5e1;border-radius:8px;font-size:13px;background:#f8fafc;"></select>
+          </div>
+          <div>
+            <label style="font-size:11px;font-weight:700;color:#64748b;text-transform:uppercase;display:block;margin-bottom:4px;">Destination Room / Cabin</label>
+            <select id="indoorDestSelect" onchange="App.runIndoorRoute()" style="width:100%;padding:8px 12px;border:1px solid #cbd5e1;border-radius:8px;font-size:13px;font-weight:700;color:#ea580c;background:#fff7ed;border-color:#fdba74;"></select>
+          </div>
+          <div style="display:flex;align-items:flex-end;">
+            <button onclick="App.runIndoorRoute()" style="width:100%;padding:9px 16px;background:#ea580c;color:#fff;border:none;border-radius:8px;font-weight:700;font-size:13px;cursor:pointer;display:flex;align-items:center;justify-content:center;gap:6px;">
+              🚀 Calculate Route & Benchmark
+            </button>
+          </div>
+        </div>
+
+        <div style="display:flex;gap:6px;margin-bottom:12px;align-items:center;overflow-x:auto;" id="indoorFloorTabs"></div>
+
+        <div class="indoor-main-grid" style="display:grid;grid-template-columns: 2fr 1fr;gap:16px;margin-bottom:16px;">
+          <div style="background:#0f172a;border-radius:16px;padding:16px;box-shadow:0 4px 12px rgba(0,0,0,0.15);position:relative;min-height:480px;display:flex;flex-direction:column;">
+            <div style="display:flex;justify-content:space-between;align-items:center;margin-bottom:8px;color:#cbd5e1;font-size:12px;gap:8px;flex-wrap:wrap;">
+              <span id="indoorFloorTitle" style="font-weight:700;color:#fdba74;">Block 38 • 4th Floor Plan</span>
+              <div style="display:flex;align-items:center;gap:6px;">
+                <span id="indoorRouteSummary" style="font-weight:600;color:#94a3b8;">Route: Main Entrance → Room 38-405</span>
+                <button onclick="App.zoomIndoorSvg(0.2)" style="background:#1e293b;color:#fff;border:1px solid #334155;border-radius:6px;padding:2px 8px;cursor:pointer;font-weight:800;">+</button>
+                <button onclick="App.zoomIndoorSvg(-0.2)" style="background:#1e293b;color:#fff;border:1px solid #334155;border-radius:6px;padding:2px 8px;cursor:pointer;font-weight:800;">-</button>
+                <button onclick="App.resetIndoorSvgZoom()" style="background:#1e293b;color:#cbd5e1;border:1px solid #334155;border-radius:6px;padding:2px 8px;cursor:pointer;font-size:10px;font-weight:700;">Reset</button>
+              </div>
+            </div>
+            <div id="indoorSvgContainer" style="flex:1;width:100%;height:440px;background:#1e293b;border-radius:12px;overflow:hidden;position:relative;"></div>
+            <div style="display:flex;justify-content:space-between;align-items:center;margin-top:10px;font-size:11px;color:#94a3b8;flex-wrap:wrap;gap:8px;">
+              <div style="display:flex;gap:10px;flex-wrap:wrap;">
+                <span style="display:flex;align-items:center;gap:4px;"><span style="width:10px;height:10px;border-radius:2px;background:#3b82f6;display:inline-block;"></span> Rooms/Labs</span>
+                <span style="display:flex;align-items:center;gap:4px;"><span style="width:10px;height:10px;border-radius:2px;background:#a855f7;display:inline-block;"></span> Cabins</span>
+                <span style="display:flex;align-items:center;gap:4px;"><span style="width:10px;height:10px;border-radius:2px;background:#10b981;display:inline-block;"></span> Lifts</span>
+                <span style="display:flex;align-items:center;gap:4px;"><span style="width:10px;height:10px;border-radius:2px;background:#ef4444;display:inline-block;"></span> Stairs/Closed</span>
+                <span style="display:flex;align-items:center;gap:4px;"><span style="width:10px;height:3px;background:#f97316;display:inline-block;"></span> Optimal Path</span>
+              </div>
+              <button onclick="App.shareIndoorRouteToChat()" style="background:#334155;color:#fff;border:none;padding:5px 10px;border-radius:6px;font-size:11px;font-weight:600;cursor:pointer;">💬 Share Route to Messenger</button>
+            </div>
+          </div>
+
+          <div class="lpu-card-surface" style="background:#fff;border:1px solid #e2e8f0;border-radius:16px;padding:16px;display:flex;flex-direction:column;gap:14px;box-shadow:0 1px 3px rgba(0,0,0,0.05);">
+            <div>
+              <div style="font-size:11px;font-weight:800;color:#ea580c;text-transform:uppercase;letter-spacing:0.5px;">B.Tech CSE Project Engine</div>
+              <h3 style="font-size:15px;font-weight:800;margin:2px 0 6px 0;">Algorithm Comparison</h3>
+              <p style="font-size:12px;color:#64748b;margin:0;">Section V evaluation comparing Dijkstra vs Euclidean A* search.</p>
+            </div>
+            <div style="border:1px solid #e2e8f0;border-radius:10px;overflow:hidden;font-size:12px;">
+              <table style="width:100%;border-collapse:collapse;text-align:left;">
+                <thead>
+                  <tr style="background:#f8fafc;border-bottom:1px solid #e2e8f0;">
+                    <th style="padding:8px 10px;font-weight:700;color:#475569;">Metric</th>
+                    <th style="padding:8px 10px;font-weight:700;color:#64748b;">Dijkstra</th>
+                    <th style="padding:8px 10px;font-weight:700;color:#ea580c;">A* (Heuristic)</th>
+                  </tr>
+                </thead>
+                <tbody>
+                  <tr style="border-bottom:1px solid #f1f5f9;">
+                    <td style="padding:8px 10px;font-weight:600;">Nodes Explored</td>
+                    <td style="padding:8px 10px;color:#64748b;font-family:monospace;" id="benchDijkstraNodes">42 nodes</td>
+                    <td style="padding:8px 10px;color:#16a34a;font-weight:700;font-family:monospace;" id="benchAStarNodes">18 nodes</td>
+                  </tr>
+                  <tr style="border-bottom:1px solid #f1f5f9;">
+                    <td style="padding:8px 10px;font-weight:600;">Search Reduction</td>
+                    <td style="padding:8px 10px;color:#94a3b8;">Baseline</td>
+                    <td style="padding:8px 10px;color:#16a34a;font-weight:800;" id="benchReduction">57.1%</td>
+                  </tr>
+                  <tr style="border-bottom:1px solid #f1f5f9;">
+                    <td style="padding:8px 10px;font-weight:600;">Total Distance</td>
+                    <td style="padding:8px 10px;font-family:monospace;" id="benchDijkstraDist">124.0 m</td>
+                    <td style="padding:8px 10px;font-family:monospace;" id="benchAStarDist">124.0 m</td>
+                  </tr>
+                  <tr style="border-bottom:1px solid #f1f5f9;">
+                    <td style="padding:8px 10px;font-weight:600;">Distance Delta</td>
+                    <td colspan="2" style="padding:8px 10px;text-align:center;color:#059669;font-weight:700;background:#f0fdf4;" id="benchDelta">0.00 m (100% Optimal)</td>
+                  </tr>
+                  <tr>
+                    <td style="padding:8px 10px;font-weight:600;">Execution Time</td>
+                    <td style="padding:8px 10px;color:#64748b;font-family:monospace;" id="benchDijkstraTime">0.32 ms</td>
+                    <td style="padding:8px 10px;color:#ea580c;font-weight:700;font-family:monospace;" id="benchAStarTime">0.14 ms</td>
+                  </tr>
+                </tbody>
+              </table>
+            </div>
+            <div class="lpu-card-surface" style="flex:1;background:#f8fafc;border-radius:10px;padding:12px;border:1px solid #e2e8f0;overflow-y:auto;max-height:240px;">
+              <div style="font-size:11px;font-weight:700;color:#475569;margin-bottom:8px;text-transform:uppercase;">Turn-by-Turn Guidance</div>
+              <div id="indoorStepsList" style="display:flex;flex-direction:column;gap:6px;font-size:12px;"></div>
+            </div>
+          </div>
+        </div>
+      </div>
+
+      <!-- SECTION: CAMPUS SOCIAL FEED (INSTAGRAM-STYLE) -->
+      <div class="section-view" id="sectionSocial">
+        <div class="section-back-row" style="display:flex;align-items:center;justify-content:space-between;flex-wrap:wrap;gap:10px;">
+          <div style="display:flex;align-items:center;gap:10px;">
+            <button class="back-btn" onclick="App.navigateTo('dashboard')">← Back</button>
+            <h2 style="margin:0;">Campus Social Feed</h2>
+          </div>
+          <div style="display:flex;gap:8px;align-items:center;">
+            <button class="campus-pill" onclick="App.openCreatePostModal()" style="background:#ea580c;color:#fff;border:none;font-weight:800;font-size:12px;">＋ Create Post</button>
+          </div>
+        </div>
+        <div class="content-card" style="margin-bottom:14px;">
+          <div class="stories-scroll" id="socialStoriesScroll"></div>
+        </div>
+        <div style="display:flex;align-items:center;justify-content:space-between;flex-wrap:wrap;gap:8px;margin-bottom:14px;">
+          <div style="display:flex;gap:6px;flex-wrap:wrap;" id="socialCategoryFilters">
+            <button class="chip active" onclick="App.setSocialFilter('All')" id="socCat-All" style="background:#ea580c;color:#fff;">All</button>
+            <button class="chip" onclick="App.setSocialFilter('Fests')" id="socCat-Fests">Fests</button>
+            <button class="chip" onclick="App.setSocialFilter('Clubs')" id="socCat-Clubs">Clubs</button>
+            <button class="chip" onclick="App.setSocialFilter('Hostels')" id="socCat-Hostels">Hostels</button>
+            <button class="chip" onclick="App.setSocialFilter('Saved')" id="socCat-Saved">🔖 Saved</button>
+          </div>
+          <div id="socialHashtagBanner" style="display:none;font-size:11px;font-weight:700;background:#fff7ed;color:#c2410c;padding:4px 10px;border-radius:999px;border:1px solid #fdba74;">
+            <span id="socialHashtagLabel">#LPU</span>
+            <button onclick="App.clearSocialHashtag()" style="background:none;border:none;color:#c2410c;font-weight:900;margin-left:6px;cursor:pointer;">✕</button>
+          </div>
+        </div>
+        <div class="social-feed-grid" id="socialFeedList"></div>
+      </div>
+
+      <!-- SECTION: RICH CAMPUS MESSENGER (DMs + GROUPS) -->
+      <div class="section-view" id="sectionGroups">
+        <div class="section-back-row" style="display:flex;align-items:center;justify-content:space-between;flex-wrap:wrap;gap:10px;">
+          <div style="display:flex;align-items:center;gap:10px;">
+            <button class="back-btn" onclick="App.navigateTo('dashboard')">← Back</button>
+            <h2 style="margin:0;">Campus Messenger</h2>
+          </div>
+          <div style="display:flex;gap:8px;">
+            <button class="campus-pill" onclick="App.openNewDmModal()" style="background:#eff6ff;color:#1d4ed8;border-color:#bfdbfe;font-weight:700;font-size:12px;">💬 New DM</button>
+            <button class="campus-pill" onclick="App.openCreateGroupModal()" style="background:#ea580c;color:#fff;border:none;font-weight:700;font-size:12px;">＋ Create Group</button>
+          </div>
+        </div>
+        <div class="messenger-shell">
+          <div class="lpu-card-surface" style="background:#fff;border:1px solid #e2e8f0;border-radius:16px;padding:12px;display:flex;flex-direction:column;gap:8px;">
+            <input type="text" id="chatThreadSearch" oninput="App.renderFullGroups()" placeholder="🔍 Search DMs & groups..." style="width:100%;padding:8px 10px;border:1px solid #cbd5e1;border-radius:10px;font-size:12px;" />
+            <div style="display:flex;gap:4px;">
+              <button class="chip active" id="chatTab-all" onclick="App.setChatListTab('all')" style="flex:1;font-size:11px;padding:5px;">All</button>
+              <button class="chip" id="chatTab-dm" onclick="App.setChatListTab('dm')" style="flex:1;font-size:11px;padding:5px;">DMs</button>
+              <button class="chip" id="chatTab-group" onclick="App.setChatListTab('group')" style="flex:1;font-size:11px;padding:5px;">Groups</button>
+            </div>
+            <div class="full-groups-list" id="fullGroupsList" style="overflow-y:auto;max-height:430px;"></div>
+          </div>
+          <div class="group-chat-panel" id="groupChatPanel" style="display:flex;flex-direction:column;margin-top:0;">
+            <div class="gcp-header" style="justify-content:space-between;">
+              <div style="display:flex;align-items:center;gap:8px;">
+                <span id="gcpTitle" style="font-weight:800;">CSE Year 3 Official</span>
+                <span class="gcp-members" id="gcpMembers">482 members</span>
+              </div>
+              <input type="text" id="chatMsgSearch" oninput="App.renderGroupMessages(App.activeGroupId)" placeholder="🔍 Search in chat..." style="padding:4px 8px;border:1px solid #cbd5e1;border-radius:8px;font-size:11px;width:140px;" />
+            </div>
+            <div class="gcp-messages" id="gcpMessages" style="flex:1;min-height:330px;max-height:380px;"></div>
+            <div id="chatReplyPreview" style="display:none;padding:6px 12px;background:#fff7ed;border-top:1px solid #fed7aa;font-size:11px;align-items:center;justify-content:space-between;">
+              <span id="chatReplyText">Replying to...</span>
+              <button onclick="App.cancelReply()" style="background:none;border:none;cursor:pointer;font-weight:800;">✕</button>
+            </div>
+            <div id="chatEmojiBar" style="display:none;padding:6px 12px;border-top:1px solid #e2e8f0;gap:6px;flex-wrap:wrap;">
+              <button class="chip" onclick="App.appendChatEmoji('👍')">👍</button>
+              <button class="chip" onclick="App.appendChatEmoji('🔥')">🔥</button>
+              <button class="chip" onclick="App.appendChatEmoji('📍')">📍</button>
+              <button class="chip" onclick="App.appendChatEmoji('🎓')">🎓</button>
+              <button class="chip" onclick="App.appendChatEmoji('❤️')">❤️</button>
+              <button class="chip" onclick="App.appendChatEmoji('😂')">😂</button>
+            </div>
+            <div class="gcp-composer" style="gap:6px;flex-wrap:nowrap;">
+              <button type="button" onclick="App.toggleEmojiBar()" title="Emojis" style="background:#f1f5f9;color:#334155;border:none;border-radius:8px;padding:8px 10px;cursor:pointer;">😊</button>
+              <button type="button" onclick="App.openSharePinModal()" title="Share Campus Location Pin" style="background:#fff7ed;color:#ea580c;border:1px solid #fed7aa;border-radius:8px;padding:8px 10px;cursor:pointer;font-weight:700;">📍</button>
+              <label title="Attach Document or Image" style="background:#f1f5f9;color:#334155;border-radius:8px;padding:8px 10px;cursor:pointer;font-size:13px;margin:0;">
+                📎<input type="file" id="chatFileInput" style="display:none;" onchange="App.attachChatFile(this)" />
+              </label>
+              <button type="button" onclick="App.sendVoiceNoteMock()" title="Record / Send Voice Note" style="background:#f1f5f9;color:#334155;border:none;border-radius:8px;padding:8px 10px;cursor:pointer;">🎙️</button>
+              <input type="text" id="gcpInput" placeholder="Type a message..." onkeydown="if(event.key==='Enter')App.sendGroupMessage()" style="flex:1;" />
+              <button onclick="App.sendGroupMessage()" style="background:#ea580c;color:#fff;">
+                <svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.5"><line x1="22" y1="2" x2="11" y2="13"/><polygon points="22 2 15 22 11 13 2 9 22 2"/></svg>
+              </button>
+            </div>
+          </div>
+        </div>
+      </div>
+
+      <!-- SECTION: DIRECTORY -->
+      <div class="section-view" id="sectionDirectory">
+        <div class="section-back-row">
+          <button class="back-btn" onclick="App.navigateTo('dashboard')">← Back</button>
+          <h2>Faculty & Staff Directory</h2>
+        </div>
+        <p class="demo-label">Demo profiles — not real university staff</p>
+        <div class="directory-search-wrap">
+          <input type="text" id="directorySearch" placeholder="Search by name, department, or role..." oninput="App.filterDirectory()">
+        </div>
+        <div class="directory-grid" id="directoryGrid">
+          <!-- Filled by JS -->
+        </div>
+        <!-- Faculty Detail Panel -->
+        <div class="faculty-detail-panel" id="facultyDetailPanel" style="display:none;">
+          <div class="fdp-header">
+            <button onclick="App.closeFacultyDetail()">← Back to Directory</button>
+          </div>
+          <div class="fdp-content" id="fdpContent"></div>
+        </div>
+      </div>
+
+      <!-- SECTION: TIMETABLE & UMS ACADEMIC HUB -->
+      <div class="section-view" id="sectionTimetable">
+        <div class="section-back-row" style="display:flex;align-items:center;justify-content:space-between;flex-wrap:wrap;gap:10px;">
+          <div style="display:flex;align-items:center;gap:10px;">
+            <button class="back-btn" onclick="App.navigateTo('dashboard')">← Back</button>
+            <h2 style="margin:0;">UMS Academic Dashboard & Portal</h2>
+          </div>
+          <div style="display:flex;gap:8px;flex-wrap:wrap;">
+            <button class="campus-pill" onclick="App.openAcademicDocModal('gradecard')" style="background:#eff6ff;color:#1d4ed8;border-color:#bfdbfe;font-weight:700;font-size:11px;">🎓 Grade Card</button>
+            <button class="campus-pill" onclick="App.openAcademicDocModal('feereceipt')" style="background:#ecfdf5;color:#047857;border-color:#a7f3d0;font-weight:700;font-size:11px;">🧾 Fee Receipt</button>
+          </div>
+        </div>
+        <div class="ums-profile-card" style="background:linear-gradient(135deg, #0f172a 0%, #1e293b 60%, #431407 100%);color:#fff;border-radius:20px;padding:24px;margin-bottom:18px;border:1px solid rgba(255,255,255,0.1);display:flex;flex-wrap:wrap;align-items:center;justify-content:space-between;gap:20px;">
+          <div style="display:flex;align-items:center;gap:18px;">
+            <div style="width:64px;height:64px;border-radius:18px;background:linear-gradient(135deg,#ea580c,#f97316);color:#fff;display:flex;align-items:center;justify-content:center;font-weight:900;font-size:22px;" id="umsCardAvatar">AD</div>
+            <div>
+              <div style="display:flex;gap:8px;margin-bottom:6px;flex-wrap:wrap;">
+                <span style="background:rgba(234,88,12,0.25);color:#fb923c;padding:2px 10px;border-radius:999px;font-size:11px;font-weight:800;">B.TECH CSE · SEM 6</span>
+                <span style="background:rgba(255,255,255,0.1);color:#cbd5e1;padding:2px 8px;border-radius:999px;font-size:11px;font-weight:700;">Sec: K22GF</span>
+                <span style="background:rgba(255,255,255,0.1);color:#cbd5e1;padding:2px 8px;border-radius:999px;font-size:11px;font-weight:700;">CGPA: 8.84</span>
+              </div>
+              <h3 style="margin:0 0 4px 0;font-size:20px;font-weight:800;" id="umsCardName">Alex Devgan</h3>
+              <p style="margin:0;font-size:12px;color:#94a3b8;">
+                Reg No: <strong style="color:#fff;font-family:monospace;" id="umsCardReg">12204892</strong> · Mentor: <span style="color:#fdba74;font-weight:700;cursor:pointer;text-decoration:underline;" onclick="App.navigateToIndoorCabin('Dr. Anand Sharma', '38-402', 'Block 38')">Dr. Anand Sharma (38-402)</span>
+              </p>
+            </div>
+          </div>
+          <div style="text-align:right;">
+            <span style="font-size:11px;color:#94a3b8;font-weight:700;text-transform:uppercase;">Overall Attendance</span>
+            <div style="font-size:26px;font-weight:900;color:#34d399;" id="umsOverallPct">83.5% <span style="font-size:12px;color:#6ee7b7;font-weight:700;">(Safe)</span></div>
+          </div>
+        </div>
+        <div class="ums-subtab-bar">
+          <button class="ums-subtab-btn active" id="umsTabBtn-overview" onclick="App.switchUmsSubtab('overview')">📅 Timetable & Attendance</button>
+          <button class="ums-subtab-btn" id="umsTabBtn-exams" onclick="App.switchUmsSubtab('exams')">📝 Exam Seating & Admit Card</button>
+          <button class="ums-subtab-btn" id="umsTabBtn-rms" onclick="App.switchUmsSubtab('rms')">🎫 RMS Support Tickets</button>
+          <button class="ums-subtab-btn" id="umsTabBtn-duty" onclick="App.switchUmsSubtab('duty')">📋 Duty Leave (DL)</button>
+        </div>
+        <div id="umsSub-overview">
+          <div class="attendance-warning-banner" style="background:#fff1f2;border:2px solid #fda4af;border-radius:16px;padding:16px;margin-bottom:20px;display:flex;align-items:flex-start;gap:14px;">
+            <div style="width:40px;height:40px;border-radius:12px;background:#ffe4e6;color:#e11d48;display:flex;align-items:center;justify-content:center;font-size:20px;flex-shrink:0;">⚠️</div>
+            <div style="flex:1;">
+              <strong style="color:#9f1239;font-size:14px;">Attendance Shortfall Warning (&lt;75% Threshold)</strong>
+              <p style="margin:4px 0 6px 0;font-size:12px;color:#4c0519;line-height:1.5;">
+                Alert: <strong>INT219</strong> is at <strong>72.0%</strong> (attend next 6 classes) and <strong>MTH401</strong> is at <strong>74.0%</strong> (attend next 2 classes) to reach 75%.
+              </p>
+            </div>
+          </div>
+          <div style="margin-bottom:20px;">
+            <h3 style="font-size:14px;font-weight:800;margin-bottom:10px;">📊 Course-wise Attendance Overview</h3>
+            <div id="umsCourseAttendanceGrid" style="display:grid;grid-template-columns:repeat(auto-fit, minmax(220px, 1fr));gap:12px;"></div>
+          </div>
+          <div class="lpu-card-surface" style="background:#fff;border:1px solid #e2e8f0;border-radius:16px;padding:16px;margin-bottom:20px;">
+            <div style="display:flex;align-items:center;justify-content:space-between;flex-wrap:wrap;gap:10px;">
+              <div>
+                <strong style="font-size:13px;">🧮 Attendance Recovery Simulator (INT219: 36/50)</strong>
+                <div style="font-size:12px;color:#64748b;margin-top:2px;">Projected Attendance: <strong id="simResultPct" style="color:#ea580c;font-size:14px;">72.0%</strong></div>
+              </div>
+              <div style="display:flex;gap:12px;align-items:center;flex-wrap:wrap;">
+                <div style="display:flex;align-items:center;gap:6px;">
+                  <span style="font-size:11px;font-weight:700;">Attend:</span>
+                  <button class="chip" onclick="App.updateSim('attend', -1)">-</button>
+                  <strong id="simAttendVal">0</strong>
+                  <button class="chip" onclick="App.updateSim('attend', 1)">+</button>
+                </div>
+                <div style="display:flex;align-items:center;gap:6px;">
+                  <span style="font-size:11px;font-weight:700;">Miss:</span>
+                  <button class="chip" onclick="App.updateSim('miss', -1)">-</button>
+                  <strong id="simMissVal">0</strong>
+                  <button class="chip" onclick="App.updateSim('miss', 1)">+</button>
+                </div>
+              </div>
+            </div>
+          </div>
+          <div class="tt-day-tabs" id="ttDayTabs"></div>
+          <div class="tt-schedule" id="ttSchedule"></div>
+        </div>
+        <div id="umsSub-exams" style="display:none;">
+          <div style="display:flex;justify-content:space-between;align-items:center;margin-bottom:12px;">
+            <h3 style="margin:0;font-size:15px;">📝 End-Term Exam Seating Plan</h3>
+            <button class="campus-pill" onclick="App.openAcademicDocModal('hallticket')" style="background:#ea580c;color:#fff;border:none;font-weight:700;font-size:12px;">🖨️ Print Admit Card</button>
+          </div>
+          <div id="umsExamSeatingList" style="display:grid;grid-template-columns:repeat(auto-fit, minmax(260px, 1fr));gap:12px;"></div>
+        </div>
+        <div id="umsSub-rms" style="display:none;">
+          <div class="lpu-card-surface" style="background:#fff;border:1px solid #e2e8f0;border-radius:16px;padding:16px;margin-bottom:16px;">
+            <h3 style="margin:0 0 10px 0;font-size:14px;">🎫 Log New RMS Support Query</h3>
+            <div style="display:grid;grid-template-columns:1fr 180px;gap:10px;margin-bottom:10px;">
+              <input type="text" id="rmsSubjectInput" placeholder="Query subject..." style="padding:8px 12px;border:1px solid #cbd5e1;border-radius:8px;font-size:12px;" />
+              <select id="rmsCategorySelect" style="padding:8px 12px;border:1px solid #cbd5e1;border-radius:8px;font-size:12px;">
+                <option value="Academic">Academic</option>
+                <option value="Examination">Examination</option>
+                <option value="Hostel">Hostel</option>
+                <option value="IT Support">IT Support</option>
+                <option value="Accounts">Accounts</option>
+              </select>
+            </div>
+            <textarea id="rmsDescInput" rows="2" placeholder="Describe your issue..." style="width:100%;padding:8px 12px;border:1px solid #cbd5e1;border-radius:8px;font-size:12px;margin-bottom:10px;"></textarea>
+            <button onclick="App.submitRmsTicket()" class="campus-pill" style="background:#ea580c;color:#fff;border:none;font-weight:700;font-size:12px;">Submit RMS Ticket</button>
+          </div>
+          <div id="umsRmsList" style="display:flex;flex-direction:column;gap:10px;"></div>
+        </div>
+        <div id="umsSub-duty" style="display:none;">
+          <div class="lpu-card-surface" style="background:#fff;border:1px solid #e2e8f0;border-radius:16px;padding:16px;margin-bottom:16px;">
+            <h3 style="margin:0 0 10px 0;font-size:14px;">📋 Apply for Duty Leave (DL)</h3>
+            <div style="display:grid;grid-template-columns:1fr 160px 1fr;gap:10px;margin-bottom:10px;">
+              <input type="text" id="dlEventInput" placeholder="Event / Hackathon name..." style="padding:8px 12px;border:1px solid #cbd5e1;border-radius:8px;font-size:12px;" />
+              <input type="date" id="dlDateInput" style="padding:8px 12px;border:1px solid #cbd5e1;border-radius:8px;font-size:12px;" />
+              <input type="text" id="dlCoursesInput" placeholder="Courses (e.g. INT219, CSE316)" style="padding:8px 12px;border:1px solid #cbd5e1;border-radius:8px;font-size:12px;" />
+            </div>
+            <button onclick="App.submitDutyLeave()" class="campus-pill" style="background:#059669;color:#fff;border:none;font-weight:700;font-size:12px;">Submit Duty Leave Request</button>
+          </div>
+          <div id="umsDutyLeaveList" style="display:flex;flex-direction:column;gap:10px;"></div>
+        </div>
+      </div>
+
+      <!-- SECTION: EVENTS -->
+      <div class="section-view" id="sectionEvents">
+        <div class="section-back-row">
+          <button class="back-btn" onclick="App.navigateTo('dashboard')">← Back</button>
+          <h2>Campus Events</h2>
+        </div>
+        <div class="events-list" id="eventsList">
+          <!-- Filled by JS -->
+        </div>
+      </div>
+
+      <!-- SECTION: SERVICES -->
+      <div class="section-view" id="sectionServices">
+        <div class="section-back-row">
+          <button class="back-btn" onclick="App.navigateTo('dashboard')">← Back</button>
+          <h2>Campus Services</h2>
+        </div>
+        <div class="services-grid" id="servicesGrid">
+          <!-- Filled by JS -->
+        </div>
+      </div>
+    </main>
+
+    <!-- ═══ RIGHT PANEL (Desktop only) ═══ -->
+    <aside class="right-panel" id="rightPanel">
+
+      <!-- Mini Map Widget -->
+      <div class="rp-card">
+        <h4>🗺️ Campus Map</h4>
+        <div class="rp-mini-map" onclick="App.navigateTo('map')">
+          <svg viewBox="0 0 300 160" width="100%">
+            <rect width="300" height="160" fill="#eef2ff" rx="10"/>
+            <path d="M20 60 Q150 80 280 50" stroke="#c7d2fe" stroke-width="16" stroke-linecap="round"/>
+            <path d="M20 120 Q150 100 280 130" stroke="#c7d2fe" stroke-width="14" stroke-linecap="round"/>
+            <circle cx="80" cy="60" r="8" fill="#1c64f2"/>
+            <circle cx="200" cy="90" r="8" fill="#e11d48"/>
+            <circle cx="240" cy="50" r="6" fill="#059669"/>
+            <text x="80" y="85" text-anchor="middle" font-size="8" fill="#475569">Library</text>
+            <text x="200" y="115" text-anchor="middle" font-size="8" fill="#475569">Uni-Mall</text>
+            <text x="240" y="40" text-anchor="middle" font-size="8" fill="#475569">Admin</text>
+          </svg>
+          <span class="rp-map-cta">Tap to open full map →</span>
+        </div>
+      </div>
+
+      <!-- Hostel & Mess -->
+      <div class="rp-card">
+        <h4>🏠 Hostel & Mess Status</h4>
+        <div class="rp-hostel-info">
+          <div class="rp-info-row">
+            <span class="rp-info-label">Your Hostel</span>
+            <span class="rp-info-value">BH-4, Room 302</span>
+          </div>
+          <div class="rp-info-row">
+            <span class="rp-info-label">Gate Pass</span>
+            <span class="rp-info-value" style="color:#10b981;">Active (Weekend)</span>
+          </div>
+          <div class="rp-info-row">
+            <span class="rp-info-label">Tonight's Dinner</span>
+            <span class="rp-info-value">Dal Makhani, Roti, Rice, Raita</span>
+          </div>
+          <div class="rp-info-row">
+            <span class="rp-info-label">Mess Timing</span>
+            <span class="rp-info-value">7:30 PM — 9:00 PM</span>
+          </div>
+        </div>
+      </div>
+
+      <!-- Today's Classes -->
+      <div class="rp-card">
+        <h4>📅 Today's Classes</h4>
+        <div class="rp-classes" id="rpClasses">
+          <!-- Filled by JS -->
+        </div>
+      </div>
+
+      <!-- Emergency -->
+      <div class="rp-card rp-emergency">
+        <h4>🚨 Emergency Hotline</h4>
+        <div class="rp-emergency-row">
+          <span>Campus Security</span>
+          <a href="tel:+911234567890">📞 123-456-7890</a>
+        </div>
+        <div class="rp-emergency-row">
+          <span>Medical Centre</span>
+          <a href="tel:+911234567891">📞 123-456-7891</a>
+        </div>
+        <div class="rp-emergency-row">
+          <span>Women's Helpline</span>
+          <a href="tel:181">📞 181</a>
+        </div>
+      </div>
+    </aside>
+  </div>
+
+  <!-- ═══ MOBILE BOTTOM NAVIGATION ═══ -->
+  <nav class="mobile-bottom-nav" id="mobileNav">
+    <button class="mob-nav-btn active" data-section="dashboard" onclick="App.navigateTo('dashboard')">
+      <span>🏠</span><span>Home</span>
+    </button>
+    <button class="mob-nav-btn" data-section="indoor" onclick="App.navigateTo('indoor')">
+      <span>🏢</span><span>Indoor</span>
+    </button>
+    <button class="mob-nav-btn" data-section="map" onclick="App.navigateTo('map')">
+      <span>🗺️</span><span>Map</span>
+    </button>
+    <button class="mob-nav-btn" data-section="social" onclick="App.navigateTo('social')">
+      <span>📸</span><span>Social</span>
+    </button>
+    <button class="mob-nav-btn" data-section="groups" onclick="App.navigateTo('groups')">
+      <span>💬</span><span>Chat</span>
+    </button>
+  </nav>
+
+  <!-- ═══ MODALS ═══ -->
+
+  <!-- MODAL OVERLAY -->
+  <div class="modal-overlay" id="modalOverlay" onclick="App.closeModal()"></div>
+
+  <!-- NOTIFICATIONS PANEL -->
+  <div class="slide-panel" id="notificationsPanel">
+    <div class="sp-header">
+      <h3>🔔 Notifications</h3>
+      <button onclick="App.closeNotifications()">✕</button>
+    </div>
+    <div class="sp-body">
+      <div class="notif-item unread">
+        <div class="notif-icon">📢</div>
+        <div>
+          <strong>YouthVibe Registration</strong>
+          <p>Early bird registration closes Nov 25.</p>
+          <span class="notif-time">2h ago</span>
+        </div>
+      </div>
+      <div class="notif-item unread">
+        <div class="notif-icon">📅</div>
+        <div>
+          <strong>Timetable Change</strong>
+          <p>AI & ML lab shifted to Block 34, Room 201.</p>
+          <span class="notif-time">5h ago</span>
+        </div>
+      </div>
+      <div class="notif-item">
+        <div class="notif-icon">🏆</div>
+        <div>
+          <strong>Hackathon Results</strong>
+          <p>Team CodeStorm wins first prize!</p>
+          <span class="notif-time">1d ago</span>
+        </div>
+      </div>
+      <div class="notif-item">
+        <div class="notif-icon">📚</div>
+        <div>
+          <strong>Library Due</strong>
+          <p>Return "Design Patterns" by Nov 20.</p>
+          <span class="notif-time">2d ago</span>
+        </div>
+      </div>
+      <button class="mark-read-btn" onclick="App.markAllRead()">Mark all as read</button>
+    </div>
+  </div>
+
+  <!-- PROFILE PANEL -->
+  <div class="slide-panel" id="profilePanel">
+    <div class="sp-header">
+      <h3>👤 Profile</h3>
+      <button onclick="App.closeProfile()">✕</button>
+    </div>
+    <div class="sp-body">
+      <div class="profile-card">
+        <div class="profile-avatar" style="background:linear-gradient(135deg, #ea580c, #f97316);">AD</div>
+        <h3>Alex Devgan</h3>
+        <p>B.Tech CSE — Semester 6, Section K22GF</p>
+        <p class="profile-id">Reg: <strong>12204892</strong> · BH-4 (Himalaya), Room 312</p>
+        <div style="margin-top:8px;font-size:11px;font-weight:700;color:#059669;background:#ecfdf5;padding:4px 10px;border-radius:999px;display:inline-block;">Overall Attendance: 83.5% (Safe)</div>
+      </div>
+      <div class="profile-links">
+        <a href="#" onclick="App.openModal('university-portal');return false;">📋 UMS Portal</a>
+        <a href="#" onclick="App.notify('Opening LMS...');return false;">📖 LMS (Moodle)</a>
+        <a href="#" onclick="App.notify('Opening Oasis...');return false;">🌐 Oasis Portal</a>
+        <a href="#" onclick="App.notify('Opening fee payment...');return false;">💳 Fee Payment</a>
+        <a href="#" onclick="App.notify('Settings coming soon');return false;">⚙️ Settings</a>
+        <a href="#" onclick="App.openLoginModal();return false;">🔐 Switch Account / Role</a><a href="#" class="logout-link" onclick="App.logoutSession();return false;">🚪 Logout</a>
+      </div>
+    </div>
+  </div>
+
+  <!-- HELP DESK MODAL -->
+  <div class="modal-sheet" id="modalHelpdesk">
+    <div class="ms-header">
+      <h3>🆘 Help Desk</h3>
+      <button onclick="App.closeModal()">✕</button>
+    </div>
+    <div class="ms-body">
+      <div class="helpdesk-grid">
+        <div class="hd-option" onclick="App.notify('Connecting to IT Support...')">
+          <span>💻</span><span>IT Support</span>
+        </div>
+        <div class="hd-option" onclick="App.notify('Connecting to Academic Office...')">
+          <span>📚</span><span>Academic Office</span>
+        </div>
+        <div class="hd-option" onclick="App.notify('Connecting to Hostel Warden...')">
+          <span>🏠</span><span>Hostel Warden</span>
+        </div>
+        <div class="hd-option" onclick="App.notify('Opening FAQ...')">
+          <span>❓</span><span>FAQs</span>
+        </div>
+        <div class="hd-option" onclick="App.notify('Calling Transport Desk...')">
+          <span>🚌</span><span>Transport Desk</span>
+        </div>
+        <div class="hd-option" onclick="App.notify('Opening feedback form...')">
+          <span>📝</span><span>Feedback</span>
+        </div>
+      </div>
+    </div>
+  </div>
+
+  <!-- UNIVERSITY PORTAL MODAL -->
+  <div class="modal-sheet" id="modalUniversity-portal">
+    <div class="ms-header">
+      <h3>🏛️ University Portals</h3>
+      <button onclick="App.closeModal()">✕</button>
+    </div>
+    <div class="ms-body">
+      <div class="portal-links-grid">
+        <a class="portal-card" href="https://www.lpu.in" target="_blank" rel="noopener">
+          <span>🌐</span>
+          <span>LPU Website</span>
+        </a>
+        <a class="portal-card" href="https://ums.lpu.in" target="_blank" rel="noopener">
+          <span>📋</span>
+          <span>UMS Portal</span>
+        </a>
+        <a class="portal-card" href="#" onclick="App.notify('Opening LMS...');return false;">
+          <span>📖</span>
+          <span>LMS (Moodle)</span>
+        </a>
+        <a class="portal-card" href="#" onclick="App.notify('Opening Oasis...');return false;">
+          <span>🔵</span>
+          <span>Oasis Portal</span>
+        </a>
+      </div>
+    </div>
+  </div>
+
+  <!-- ANNOUNCEMENTS MODAL -->
+  <div class="modal-sheet" id="modalAnnouncements">
+    <div class="ms-header">
+      <h3>📢 All Announcements</h3>
+      <button onclick="App.closeModal()">✕</button>
+    </div>
+    <div class="ms-body">
+      <div class="announcement-item">
+        <div class="announcement-badge">NEW</div>
+        <div>
+          <h4>YouthVibe 2026 Registration Open</h4>
+          <p>Annual cultural fest — register by Nov 25.</p>
+          <span class="announcement-date">Nov 15, 2026</span>
+        </div>
+      </div>
+      <div class="announcement-item">
+        <div class="announcement-badge" style="background:#10b981;">INFO</div>
+        <div>
+          <h4>Winter Exam Schedule Released</h4>
+          <p>End-semester exams start Dec 10.</p>
+          <span class="announcement-date">Nov 12, 2026</span>
+        </div>
+      </div>
+      <div class="announcement-item">
+        <div class="announcement-badge" style="background:#f59e0b;">EVENT</div>
+        <div>
+          <h4>One World Cultural Festival</h4>
+          <p>International students showcase — Nov 28 at Shanti Devi Mittal Auditorium.</p>
+          <span class="announcement-date">Nov 10, 2026</span>
+        </div>
+      </div>
+      <div class="announcement-item">
+        <div class="announcement-badge" style="background:#8b5cf6;">UPDATE</div>
+        <div>
+          <h4>Wi-Fi Upgrade Complete</h4>
+          <p>Campus-wide 5G Wi-Fi now live in all blocks.</p>
+          <span class="announcement-date">Nov 8, 2026</span>
+        </div>
+      </div>
+    </div>
+  </div>
+
+  <!-- SERVICE MODALS -->
+  <div class="modal-sheet" id="modalService-library">
+    <div class="ms-header"><h3>📚 Central Library</h3><button onclick="App.closeModal()">✕</button></div>
+    <div class="ms-body">
+      <div class="service-info">
+        <div class="si-row"><span>Location</span><span>Block 14 · Central Campus</span></div>
+        <div class="si-row"><span>Hours</span><span>8:00 AM — 10:00 PM (Mon-Sat)</span></div>
+        <div class="si-row"><span>Collection</span><span>2,00,000+ books, e-journals, IEEE/Springer</span></div>
+        <div class="si-row"><span>Facilities</span><span>Reading halls, discussion rooms, e-library</span></div>
+        <div class="si-row"><span>Contact</span><span>library@lpu.co.in</span></div>
+      </div>
+    </div>
+  </div>
+
+  <div class="modal-sheet" id="modalService-transport">
+    <div class="ms-header"><h3>🚌 Transport</h3><button onclick="App.closeModal()">✕</button></div>
+    <div class="ms-body">
+      <div class="service-info">
+        <div class="si-row"><span>Routes</span><span>50+ city routes covering Punjab, Haryana, Chandigarh</span></div>
+        <div class="si-row"><span>Campus Shuttle</span><span>Every 15 min (Gate 1 ↔ Gate 4)</span></div>
+        <div class="si-row"><span>Helpline</span><span>transport@lpu.co.in</span></div>
+      </div>
+    </div>
+  </div>
+
+  <div class="modal-sheet" id="modalService-hostel">
+    <div class="ms-header"><h3>🏠 Hostel Services</h3><button onclick="App.closeModal()">✕</button></div>
+    <div class="ms-body">
+      <div class="service-info">
+        <div class="si-row"><span>Your Block</span><span>BH-4, Room 302</span></div>
+        <div class="si-row"><span>Warden</span><span>Mr. R. Sharma · +91-98765-43210</span></div>
+        <div class="si-row"><span>Gate Pass</span><span style="color:#10b981;font-weight:700;">Active (Weekend)</span></div>
+        <div class="si-row"><span>Laundry</span><span>Pickup: Mon/Thu · Delivery: Wed/Sat</span></div>
+        <div class="si-row"><span>Maintenance</span><span>hostel-maintenance@lpu.co.in</span></div>
+      </div>
+    </div>
+  </div>
+
+  <div class="modal-sheet" id="modalService-canteen">
+    <div class="ms-header"><h3>🍽️ Canteen & Mess</h3><button onclick="App.closeModal()">✕</button></div>
+    <div class="ms-body">
+      <div class="service-info">
+        <div class="si-row"><span>Breakfast</span><span>7:30 AM — 9:00 AM</span></div>
+        <div class="si-row"><span>Lunch</span><span>12:30 PM — 2:00 PM</span></div>
+        <div class="si-row"><span>Dinner</span><span>7:30 PM — 9:00 PM</span></div>
+        <div class="si-row"><span>Tonight's Menu</span><span>Dal Makhani, Roti, Rice, Raita</span></div>
+        <div class="si-row"><span>Feedback</span><span>mess-feedback@lpu.co.in</span></div>
+      </div>
+    </div>
+  </div>
+
+  <div class="modal-sheet" id="modalService-emergency">
+    <div class="ms-header"><h3>🚨 Emergency Contacts</h3><button onclick="App.closeModal()">✕</button></div>
+    <div class="ms-body">
+      <div class="service-info">
+        <div class="si-row"><span>Campus Security</span><a href="tel:+911234567890" style="color:#1c64f2;font-weight:700;">📞 123-456-7890</a></div>
+        <div class="si-row"><span>Medical Centre</span><a href="tel:+911234567891" style="color:#1c64f2;font-weight:700;">📞 123-456-7891</a></div>
+        <div class="si-row"><span>Fire Brigade</span><a href="tel:101" style="color:#e11d48;font-weight:700;">📞 101</a></div>
+        <div class="si-row"><span>Women's Helpline</span><a href="tel:181" style="color:#e11d48;font-weight:700;">📞 181</a></div>
+        <div class="si-row"><span>Police</span><a href="tel:100" style="color:#e11d48;font-weight:700;">📞 100</a></div>
+        <div class="si-row"><span>Ambulance</span><a href="tel:108" style="color:#e11d48;font-weight:700;">📞 108</a></div>
+      </div>
+    </div>
+  </div>
+
+  <!-- STORY VIEWER -->
+  <div class="story-viewer" id="storyViewer">
+    <div class="sv-header">
+      <div class="sv-progress-bar" id="svProgress"></div>
+      <div class="sv-top-row">
+        <div class="sv-author" id="svAuthor"></div>
+        <button onclick="App.closeStory()">✕</button>
+      </div>
+    </div>
+    <div class="sv-content" id="svContent"></div>
+    <div class="sv-nav">
+      <div class="sv-nav-left" onclick="App.prevStory()"></div>
+      <div class="sv-nav-right" onclick="App.nextStory()"></div>
+    </div>
+  </div>
+
+  <!-- LOGIN / ROLE SWITCHER MODAL -->
+  <div class="modal-sheet" id="modalLogin">
+    <div class="ms-header"><h3>🔐 LPU UMS Sign In & Role Switcher</h3><button onclick="App.closeModal()">✕</button></div>
+    <div class="ms-body">
+      <div style="display:flex;gap:6px;margin-bottom:12px;flex-wrap:wrap;">
+        <button class="chip" onclick="App.quickFillLogin('student')" style="background:#fff7ed;color:#c2410c;font-weight:700;">🎓 Demo Student (12204892)</button>
+        <button class="chip" onclick="App.quickFillLogin('faculty')" style="background:#eff6ff;color:#1d4ed8;font-weight:700;">👨‍🏫 Demo Faculty (FAC-38402)</button>
+        <button class="chip" onclick="App.quickFillLogin('admin')" style="background:#f1f5f9;color:#0f172a;font-weight:700;">🛡️ Demo Admin (ADMIN-01)</button>
+      </div>
+      <div style="display:flex;flex-direction:column;gap:10px;">
+        <input type="text" id="loginRegInput" value="12204892" placeholder="Registration No. / Employee ID" style="padding:10px;border:1px solid #cbd5e1;border-radius:10px;font-size:13px;" />
+        <input type="password" id="loginPassInput" value="lpu@demo2026" placeholder="UMS Password" style="padding:10px;border:1px solid #cbd5e1;border-radius:10px;font-size:13px;" />
+        <select id="loginRoleSelect" style="padding:10px;border:1px solid #cbd5e1;border-radius:10px;font-size:13px;">
+          <option value="student">Student</option>
+          <option value="faculty">Faculty</option>
+          <option value="admin">Campus Admin</option>
+        </select>
+        <button onclick="App.submitLogin()" style="padding:11px;background:#ea580c;color:#fff;border:none;border-radius:10px;font-weight:800;cursor:pointer;">Sign In to LPU Connect</button>
+      </div>
+    </div>
+  </div>
+
+  <!-- INDOOR ADMIN CRUD MODAL -->
+  <div class="modal-sheet" id="modalIndoorAdmin" style="max-width:760px;width:95%;">
+    <div class="ms-header"><h3>⚙️ Indoor Graph Admin (Persistent CRUD & Closures)</h3><button onclick="App.closeModal()">✕</button></div>
+    <div class="ms-body" style="max-height:70vh;overflow-y:auto;">
+      <div style="display:flex;justify-content:space-between;align-items:center;margin-bottom:12px;flex-wrap:wrap;gap:8px;">
+        <span style="font-size:12px;color:#64748b;" id="adminGraphStats">Loaded Graph</span>
+        <button onclick="App.adminResetGraph()" style="background:#fee2e2;color:#b91c1c;border:none;padding:6px 12px;border-radius:8px;font-weight:700;font-size:11px;cursor:pointer;">↺ Reset Custom Edits</button>
+      </div>
+      <div style="background:#f8fafc;border:1px solid #e2e8f0;border-radius:12px;padding:12px;margin-bottom:14px;">
+        <strong style="font-size:12px;display:block;margin-bottom:8px;">➕ Add Room / Node (Auto-connects to Floor Corridor)</strong>
+        <div style="display:grid;grid-template-columns:1fr 1fr 1fr;gap:8px;margin-bottom:8px;">
+          <input type="text" id="adminNodeCode" placeholder="Code (e.g. 38-499)" style="padding:7px;border:1px solid #cbd5e1;border-radius:8px;font-size:12px;" />
+          <input type="text" id="adminNodeName" placeholder="Name (e.g. AI Robotics Lab)" style="padding:7px;border:1px solid #cbd5e1;border-radius:8px;font-size:12px;" />
+          <input type="number" id="adminNodeFloor" value="4" min="0" max="5" placeholder="Floor" style="padding:7px;border:1px solid #cbd5e1;border-radius:8px;font-size:12px;" />
+        </div>
+        <button onclick="App.adminAddNode()" style="background:#ea580c;color:#fff;border:none;padding:7px 14px;border-radius:8px;font-weight:700;font-size:12px;cursor:pointer;">Add Room Node</button>
+      </div>
+      <div style="font-size:12px;font-weight:800;margin-bottom:6px;">Building Nodes & Maintenance Closures:</div>
+      <div id="adminNodeList" style="display:flex;flex-direction:column;gap:6px;max-height:260px;overflow-y:auto;"></div>
+    </div>
+  </div>
+
+  <!-- INDOOR QR & DEEP LINK MODAL -->
+  <div class="modal-sheet" id="modalIndoorQr">
+    <div class="ms-header"><h3>📱 QR Location Check-In & Shareable Link</h3><button onclick="App.closeModal()">✕</button></div>
+    <div class="ms-body" style="text-align:center;">
+      <div id="qrSvgHolder" style="display:inline-block;padding:12px;background:#fff;border:1px solid #e2e8f0;border-radius:14px;margin-bottom:10px;"></div>
+      <div id="qrDeepLinkText" style="font-family:monospace;font-size:11px;background:#f8fafc;padding:8px;border-radius:8px;word-break:break-all;margin-bottom:10px;"></div>
+      <div style="display:flex;gap:8px;justify-content:center;flex-wrap:wrap;margin-bottom:12px;">
+        <button onclick="App.copyIndoorDeepLink()" style="background:#ea580c;color:#fff;border:none;padding:8px 14px;border-radius:8px;font-weight:700;font-size:12px;cursor:pointer;">📋 Copy Deep-Link</button>
+        <button onclick="App.checkInAtAnchor('38-0-FOYER')" style="background:#0f172a;color:#fff;border:none;padding:8px 14px;border-radius:8px;font-weight:700;font-size:12px;cursor:pointer;">📍 Scan Block 38 Foyer</button>
+        <button onclick="App.checkInAtAnchor('38-0-LIFT-1')" style="background:#059669;color:#fff;border:none;padding:8px 14px;border-radius:8px;font-weight:700;font-size:12px;cursor:pointer;">🛗 Scan Lift Lobby</button>
+      </div>
+    </div>
+  </div>
+
+  <!-- CREATE POST MODAL -->
+  <div class="modal-sheet" id="modalCreatePost">
+    <div class="ms-header"><h3 id="createPostModalTitle">📸 Create Campus Post</h3><button onclick="App.closeModal()">✕</button></div>
+    <div class="ms-body" style="display:flex;flex-direction:column;gap:10px;">
+      <textarea id="postCaptionInput" rows="3" placeholder="Share campus update, event photo, or #LPU story..." style="width:100%;padding:10px;border:1px solid #cbd5e1;border-radius:10px;font-size:13px;"></textarea>
+      <div style="display:grid;grid-template-columns:1fr 1fr;gap:8px;">
+        <select id="postLocationSelect" style="padding:8px;border:1px solid #cbd5e1;border-radius:8px;font-size:12px;">
+          <option value="Uni-Mall">📍 Uni-Mall</option>
+          <option value="Block 38 (CSE)">📍 Block 38 (CSE)</option>
+          <option value="Baldev Raj Mittal Unipolis">📍 Unipolis</option>
+          <option value="Central Library">📍 Central Library</option>
+          <option value="Robo Park">📍 Robo Park</option>
+        </select>
+        <select id="postCategorySelect" style="padding:8px;border:1px solid #cbd5e1;border-radius:8px;font-size:12px;">
+          <option value="Clubs">Clubs</option>
+          <option value="Fests">Fests</option>
+          <option value="Hostels">Hostels</option>
+        </select>
+      </div>
+      <label style="font-size:12px;font-weight:700;color:#475569;">Optional Photo Upload (offline FileReader):
+        <input type="file" id="postImageInput" accept="image/*" style="margin-top:4px;display:block;font-size:12px;" />
+      </label>
+      <button onclick="App.submitSocialPost()" style="padding:10px;background:#ea580c;color:#fff;border:none;border-radius:10px;font-weight:800;cursor:pointer;">Publish Post</button>
+    </div>
+  </div>
+
+  <!-- AUTHOR PROFILE MODAL -->
+  <div class="modal-sheet" id="modalAuthorProfile">
+    <div class="ms-header"><h3>👤 Campus Profile</h3><button onclick="App.closeModal()">✕</button></div>
+    <div class="ms-body" id="authorProfileBody"></div>
+  </div>
+
+  <!-- CREATE GROUP MODAL -->
+  <div class="modal-sheet" id="modalCreateGroup">
+    <div class="ms-header"><h3>👥 Create Campus Group</h3><button onclick="App.closeModal()">✕</button></div>
+    <div class="ms-body" style="display:flex;flex-direction:column;gap:10px;">
+      <input type="text" id="newGroupNameInput" placeholder="Group name (e.g. Capstone Team Alpha)" style="padding:10px;border:1px solid #cbd5e1;border-radius:10px;font-size:13px;" />
+      <select id="newGroupCatSelect" style="padding:10px;border:1px solid #cbd5e1;border-radius:10px;font-size:13px;">
+        <option value="Academic">Academic</option>
+        <option value="Club">Club</option>
+        <option value="Hostel">Hostel</option>
+        <option value="Project">Project</option>
+      </select>
+      <button onclick="App.submitCreateGroup()" style="padding:10px;background:#ea580c;color:#fff;border:none;border-radius:10px;font-weight:800;cursor:pointer;">Create Group</button>
+    </div>
+  </div>
+
+  <!-- NEW DM CONTACT PICKER MODAL -->
+  <div class="modal-sheet" id="modalNewDm">
+    <div class="ms-header"><h3>💬 Start Direct Message</h3><button onclick="App.closeModal()">✕</button></div>
+    <div class="ms-body" id="newDmContactList" style="display:flex;flex-direction:column;gap:8px;max-height:320px;overflow-y:auto;"></div>
+  </div>
+
+  <!-- SHARE LOCATION PIN MODAL -->
+  <div class="modal-sheet" id="modalSharePin">
+    <div class="ms-header"><h3>📍 Share Campus Location Pin</h3><button onclick="App.closeModal()">✕</button></div>
+    <div class="ms-body" id="sharePinList" style="display:flex;flex-direction:column;gap:8px;max-height:320px;overflow-y:auto;"></div>
+  </div>
+
+  <!-- PRINTABLE ACADEMIC DOC MODAL -->
+  <div class="modal-sheet" id="modalAcademicDoc" style="max-width:640px;width:94%;">
+    <div class="ms-header"><h3 id="academicDocTitle">🎓 Official Document</h3><button onclick="App.closeModal()">✕</button></div>
+    <div class="ms-body" id="academicDocBody"></div>
+  </div>
+
+  <!-- TOAST -->
+  <div class="toast" id="toast"></div>
+
+  <script src="src/lpuData.js"></script>
+  <script src="src/routing.js"></script>
+  <script src="src/indoorGraph.js"></script>
+  <script src="desktop-app.js"></script>
+</body>
+</html>
+

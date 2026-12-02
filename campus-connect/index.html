@@ -1,0 +1,631 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no, viewport-fit=cover">
+  <title>Campus Connect — Figma Mobile UI</title>
+  <link rel="stylesheet" href="styles.css">
+  <link rel="icon" href="data:image/svg+xml,<svg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 24 24' fill='%231c64f2'><path d='M12 2L1 7l11 5 9-4.09V17h2V7L12 2z'/></svg>">
+</head>
+<body>
+
+  <!-- Studio Prototype Screen Switcher (Matches your 4 Figma reference screens) -->
+  <div class="studio-bar">
+    <button class="studio-tab-btn active" data-screen="home">📱 Dashboard</button>
+    <button class="studio-tab-btn" data-screen="circle">🌐 Campus Circle</button>
+    <button class="studio-tab-btn" data-screen="map">📍 GPS Map</button>
+    <button class="studio-tab-btn" data-screen="indoor">🏢 Indoor Nav</button>
+    <button class="studio-tab-btn" data-screen="chat">💬 Live Chat</button>
+    <button class="studio-tab-btn" data-screen="faculty">🎓 Faculty Profile</button>
+    <a href="desktop.html" class="studio-tab-btn" style="text-decoration:none;background:#0f172a;color:#fff;display:inline-flex;align-items:center;gap:4px;" title="Switch to Full Responsive Desktop App">💻 Open Desktop Version ↗</a>
+  </div>
+
+  <!-- IPHONE FIGMA DEVICE FRAME -->
+  <div class="device-frame">
+
+    <!-- 1. DEVICE STATUS BAR (9:41) -->
+    <div class="device-status-bar" id="statusBar">
+      <span>9:41</span>
+      <div class="status-icons">
+        <!-- Signal -->
+        <svg width="15" height="11" viewBox="0 0 17 11" fill="currentColor">
+          <rect x="0" y="8" width="3" height="3" rx="1"/>
+          <rect x="4.5" y="5.5" width="3" height="5.5" rx="1"/>
+          <rect x="9" y="3" width="3" height="8" rx="1"/>
+          <rect x="13.5" y="0" width="3" height="11" rx="1"/>
+        </svg>
+        <!-- Wifi -->
+        <svg width="15" height="11" viewBox="0 0 16 12" fill="currentColor">
+          <path d="M8 2.5C10.5 2.5 12.8 3.5 14.5 5.2L16 3.6C13.9 1.4 11.1 0 8 0C4.9 0 2.1 1.4 0 3.6L1.5 5.2C3.2 3.5 5.5 2.5 8 2.5ZM8 6.5C9.5 6.5 10.9 7.1 12 8.1L13.5 6.5C12.1 5.1 10.1 4.2 8 4.2C5.9 4.2 3.9 5.1 2.5 6.5L4 8.1C5.1 7.1 6.5 6.5 8 6.5ZM8 10C8.8 10 9.5 10.7 9.5 11.5C9.5 12.3 8.8 13 8 13C7.2 13 6.5 12.3 6.5 11.5C6.5 10.7 7.2 10 8 10Z"/>
+        </svg>
+        <!-- Battery -->
+        <svg width="22" height="11" viewBox="0 0 25 12" fill="currentColor">
+          <rect x="0.5" y="0.5" width="21" height="11" rx="3" stroke="currentColor" fill="none"/>
+          <rect x="2" y="2" width="16" height="8" rx="1.5"/>
+          <path d="M23 4V8" stroke="currentColor" stroke-width="1.5" stroke-linecap="round"/>
+        </svg>
+      </div>
+    </div>
+
+
+    <!-- ========================================================
+         SCREEN 1: CAMPUS DASHBOARD (Reference Image 1 Left)
+         ======================================================== -->
+    <div class="screen-view active" id="screenHome">
+
+      <!-- TOP APP HEADER (Reference Image 1: Columbia / LPU dropdown + Search) -->
+      <header class="app-header">
+        <div class="campus-brand-row" onclick="CampusApp.switchCampus()">
+          <div class="university-crest">
+            <svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2">
+              <path d="M22 10v6M2 10l10-5 10 5-10 5z"/>
+              <path d="M6 12v5c3 3 9 3 12 0v-5"/>
+            </svg>
+          </div>
+          <div class="campus-title-wrapper">
+            <span class="campus-title" id="homeCampusName">Lovely Professional Univ...</span>
+            <svg width="11" height="11" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.5"><polyline points="6 9 12 15 18 9"/></svg>
+          </div>
+        </div>
+
+        <div class="header-actions">
+          <button class="header-icon-btn" onclick="CampusApp.showScreen('map')" title="Search Destinations">
+            <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2"><circle cx="11" cy="11" r="8"/><line x1="21" y1="21" x2="16.65" y2="16.65"/></svg>
+          </button>
+        </div>
+      </header>
+
+      <!-- SCROLLABLE FEED -->
+      <main class="device-content">
+
+        <!-- 2x2 VIBRANT GRADIENT FEATURE CARDS (Image 1 Exact Match) -->
+        <section class="gradient-cards-grid">
+          <!-- Card 1: Cyan-Blue Gradient -->
+          <div class="gradient-card gc-cyan" onclick="CampusApp.showScreen('map')">
+            <div>
+              <div class="gc-title">Campus Navigator</div>
+              <div class="gc-sub">GPS & Directions</div>
+            </div>
+            <div class="gc-illustration">
+              <svg width="38" height="38" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">
+                <polygon points="3 11 22 2 13 21 11 13 3 11"/>
+              </svg>
+            </div>
+          </div>
+
+          <!-- Card 2: Coral-Pink Gradient -->
+          <div class="gradient-card gc-pink" onclick="CampusApp.showScreen('circle')">
+            <div>
+              <div class="gc-title">YouthVibe Fest</div>
+              <div class="gc-sub">Star Nights & Fests</div>
+            </div>
+            <div class="gc-illustration">
+              <svg width="38" height="38" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">
+                <circle cx="12" cy="8" r="7"/>
+                <polyline points="8.21 13.89 7 23 12 20 17 23 15.79 13.88"/>
+              </svg>
+            </div>
+          </div>
+
+          <!-- Card 3: Peach-Orange Gradient -->
+          <div class="gradient-card gc-peach" onclick="CampusApp.showScreen('chat')">
+            <div>
+              <div class="gc-title">Club Activities</div>
+              <div class="gc-sub">Societies & Chats</div>
+            </div>
+            <div class="gc-illustration">
+              <svg width="38" height="38" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">
+                <path d="M4 15s1-1 4-1 5 2 8 2 4-1 4-1V3s-1 1-4 1-5-2-8-2-4 1-4 1z"/>
+                <line x1="4" y1="22" x2="4" y2="15"/>
+              </svg>
+            </div>
+          </div>
+
+          <!-- Card 4: Violet-Purple Gradient -->
+          <div class="gradient-card gc-purple" onclick="CampusApp.showScreen('faculty')">
+            <div>
+              <div class="gc-title">Faculty & Staff</div>
+              <div class="gc-sub">Academic Directory</div>
+            </div>
+            <div class="gc-illustration">
+              <svg width="38" height="38" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">
+                <rect x="2" y="3" width="20" height="18" rx="2"/>
+                <line x1="8" y1="21" x2="8" y2="3"/>
+                <line x1="12" y1="8" x2="18" y2="8"/>
+                <line x1="12" y1="12" x2="18" y2="12"/>
+              </svg>
+            </div>
+          </div>
+                </section>
+
+        <!-- LIVE UMS ACADEMIC SNAPSHOT -->
+        <section style="margin:12px 16px;padding:12px;border-radius:16px;background:linear-gradient(135deg,#0f172a,#1e293b);color:#fff;">
+          <div style="display:flex;justify-content:space-between;align-items:center;margin-bottom:8px;">
+            <div>
+              <div style="font-size:10px;color:#fb923c;font-weight:800;">UMS · REG 12204892 · K22GF</div>
+              <div style="font-size:13px;font-weight:800;" id="mobStudentName">Alex Devgan</div>
+            </div>
+            <span style="font-size:11px;background:#fef2f2;color:#e11d48;padding:3px 8px;border-radius:999px;font-weight:800;" id="mobAttAlert">INT219: 72% &lt;75%</span>
+          </div>
+          <div id="mobTimetableList" style="display:flex;flex-direction:column;gap:6px;"></div>
+        </section>
+
+        <!-- "THE CAMPUS STAR" HORIZONTAL SPOTLIGHT (Image 1 Exact Match) -->
+        <section>
+          <div class="section-header-row">
+            <h3 class="section-title">The campus star</h3>
+            <span class="section-more-link" onclick="CampusApp.showScreen('faculty')">more &gt;</span>
+          </div>
+
+          <div class="campus-star-scroll">
+            <!-- Star 1: Timothy White -->
+            <div class="star-profile-card">
+              <span class="star-flame-icon">🔥</span>
+              <div class="star-avatar-img" style="background:linear-gradient(135deg, #3b82f6, #1d4ed8);">TW</div>
+              <div class="star-name">Timothy White</div>
+              <div class="star-role">Student leader</div>
+              <button class="star-follow-btn" onclick="CampusApp.toggleFollow(this)">Follow</button>
+            </div>
+
+            <!-- Star 2: Anthony Clark -->
+            <div class="star-profile-card">
+              <span class="star-flame-icon">🔥</span>
+              <div class="star-avatar-img" style="background:linear-gradient(135deg, #ec4899, #be185d);">AC</div>
+              <div class="star-name">Anthony Clark</div>
+              <div class="star-role">Hip-hop lover</div>
+              <button class="star-follow-btn" onclick="CampusApp.toggleFollow(this)">Follow</button>
+            </div>
+
+            <!-- Star 3: James -->
+            <div class="star-profile-card">
+              <span class="star-flame-icon">🔥</span>
+              <div class="star-avatar-img" style="background:linear-gradient(135deg, #10b981, #047857);">J</div>
+              <div class="star-name">James</div>
+              <div class="star-role">Technophile</div>
+              <button class="star-follow-btn" onclick="CampusApp.toggleFollow(this)">Follow</button>
+            </div>
+
+            <!-- Star 4: Dr. Sharma -->
+            <div class="star-profile-card" onclick="CampusApp.showScreen('faculty')">
+              <span class="star-flame-icon">⭐</span>
+              <div class="star-avatar-img" style="background:linear-gradient(135deg, #8b5cf6, #6d28d9);">AS</div>
+              <div class="star-name">Dr. Sharma</div>
+              <div class="star-role">HOD CSE</div>
+              <button class="star-follow-btn" style="background:#0f172a;" onclick="event.stopPropagation(); CampusApp.showScreen('faculty')">Profile</button>
+            </div>
+          </div>
+        </section>
+
+        <!-- RICH SOCIAL FEED CARD (Cynthia Hall - Image 1 Exact Match) -->
+        <section class="feed-post-card">
+          <div class="post-author-row">
+            <div class="author-left">
+              <div class="author-avatar">👩‍🎤</div>
+              <div>
+                <div class="author-name-box">
+                  <span class="author-name">Cynthia Hall</span>
+                  <span class="author-crown">👑</span>
+                </div>
+                <div class="post-time">5 minutes ago</div>
+              </div>
+            </div>
+            <button class="post-menu-btn" onclick="CampusApp.notify('Post saved to bookmarks')">•••</button>
+          </div>
+
+          <p class="post-caption">
+            The 2026 YouthVibe star night & campus celebrations have officially started! Check out the stage rehearsals at Unipolis amphitheatre. Wonderful evening.
+          </p>
+
+          <div class="post-media-container" onclick="CampusApp.playPostVideo()">
+            <svg viewBox="0 0 380 180" width="100%" height="100%" fill="none" class="post-media-bg">
+              <defs>
+                <linearGradient id="concertGrad" x1="0%" y1="0%" x2="100%" y2="100%">
+                  <stop offset="0%" stop-color="#091b36"/>
+                  <stop offset="50%" stop-color="#1e1b4b"/>
+                  <stop offset="100%" stop-color="#0284c7"/>
+                </linearGradient>
+              </defs>
+              <rect width="380" height="180" fill="url(#concertGrad)"/>
+              <!-- Concert Stage Lights -->
+              <polygon points="60,0 20,180 120,180" fill="#38bdf8" fill-opacity="0.25"/>
+              <polygon points="320,0 260,180 360,180" fill="#e11d48" fill-opacity="0.25"/>
+              <polygon points="190,0 140,180 240,180" fill="#a855f7" fill-opacity="0.3"/>
+              <!-- Crowd Silhouette -->
+              <circle cx="50" cy="170" r="14" fill="#030712"/>
+              <circle cx="110" cy="165" r="16" fill="#030712"/>
+              <circle cx="170" cy="160" r="18" fill="#030712"/>
+              <circle cx="230" cy="165" r="16" fill="#030712"/>
+              <circle cx="290" cy="170" r="14" fill="#030712"/>
+              <circle cx="350" cy="175" r="14" fill="#030712"/>
+              <!-- Performer on Stage -->
+              <circle cx="190" cy="100" r="12" fill="#ffffff" fill-opacity="0.9"/>
+              <path d="M175 140 L 190 115 L 205 140 Z" fill="#ffffff" fill-opacity="0.9"/>
+              <line x1="170" y1="125" x2="210" y2="118" stroke="#ffffff" stroke-width="4"/>
+            </svg>
+            <div class="media-play-overlay">
+              <svg width="22" height="22" viewBox="0 0 24 24" fill="currentColor">
+                <polygon points="5 3 19 12 5 21 5 3"/>
+              </svg>
+            </div>
+          </div>
+        </section>
+
+      </main>
+    </div>
+
+
+    <!-- ========================================================
+         SCREEN 2: CAMPUS CIRCLE (Reference Image 1 Right Side)
+         ======================================================== -->
+    <div class="screen-view" id="screenCircle">
+      <header class="app-header">
+        <h2 style="font-size:18px;font-weight:800;color:#0f172a;">Campus circle</h2>
+        <button class="header-icon-btn" onclick="CampusApp.notify('Searching Campus Circle clubs & food courts...')" title="Search Circle">
+          <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2"><circle cx="11" cy="11" r="8"/><line x1="21" y1="21" x2="16.65" y2="16.65"/></svg>
+        </button>
+      </header>
+
+      <main class="device-content">
+        <!-- Photo Contest Hero Banner -->
+        <div class="circle-banner-card">
+          <span class="cb-label">Photo Contest</span>
+          <h3 class="cb-headline">BEAUTIFUL CAMPUS</h3>
+          <p class="cb-desc">Provide a platform for photography lovers to show themselves, exchange and learn.</p>
+          <button class="cb-btn" onclick="CampusApp.notify('Opening Photo Contest gallery...')">Read more</button>
+          <div class="cb-art-circle">🏛️</div>
+        </div>
+
+        <!-- 6 Rounded Category Pills -->
+        <div class="category-pills-grid">
+          <div class="cat-pill" onclick="CampusApp.notify('Food Outlets Filter active')">
+            <span class="cat-pill-icon">🍔</span> Food
+          </div>
+          <div class="cat-pill" onclick="CampusApp.notify('Student Part-time portal')">
+            <span class="cat-pill-icon">💼</span> Part-time
+          </div>
+          <div class="cat-pill" onclick="CampusApp.notify('Campus Courier Desk')">
+            <span class="cat-pill-icon">📦</span> Courier
+          </div>
+          <div class="cat-pill" onclick="CampusApp.notify('Old Stuff Student Market')">
+            <span class="cat-pill-icon">🔄</span> Old stuff
+          </div>
+          <div class="cat-pill" onclick="CampusApp.notify('Campus Confessions & Stories')">
+            <span class="cat-pill-icon">❤️</span> Love
+          </div>
+          <div class="cat-pill" onclick="CampusApp.notify('NSS & NGO Volunteers')">
+            <span class="cat-pill-icon">🤝</span> Volunteers
+          </div>
+        </div>
+
+        <!-- Hot Food Section -->
+        <section>
+          <div class="section-header-row">
+            <h3 class="section-title">Hot food</h3>
+            <span class="section-more-link" onclick="CampusApp.notify('View full 25+ food courts')">more &gt;</span>
+          </div>
+
+          <div class="hot-food-scroll">
+            <div class="food-item-card" onclick="CampusApp.showScreen('map')">
+              <div class="food-item-thumb">🍗</div>
+              <div class="food-item-info">
+                <div class="food-item-name">Barbecue</div>
+                <div class="food-item-rec">Highly recommended</div>
+                <div class="food-item-stars">★★★★★ 32 Reviews</div>
+              </div>
+            </div>
+
+            <div class="food-item-card" onclick="CampusApp.showScreen('map')">
+              <div class="food-item-thumb" style="background:linear-gradient(135deg, #f87171, #dc2626);">🦞</div>
+              <div class="food-item-info">
+                <div class="food-item-name">Beer Crayfish</div>
+                <div class="food-item-rec">Uni-Mall Food Court</div>
+                <div class="food-item-stars">★★★★★ 57 Reviews</div>
+              </div>
+            </div>
+
+            <div class="food-item-card" onclick="CampusApp.showScreen('map')">
+              <div class="food-item-thumb" style="background:linear-gradient(135deg, #facc15, #ca8a04);">🍝</div>
+              <div class="food-item-info">
+                <div class="food-item-name">Spaghetti</div>
+                <div class="food-item-rec">Block 34 Cafe</div>
+                <div class="food-item-stars">★★★★★ 24 Reviews</div>
+              </div>
+            </div>
+          </div>
+        </section>
+
+        <!-- Old Market Section -->
+        <section>
+          <div class="section-header-row">
+            <h3 class="section-title">Old market</h3>
+            <span class="section-more-link" onclick="CampusApp.notify('Student resale market')">more &gt;</span>
+          </div>
+
+          <div style="background:#ffffff;border:1px solid #e2e8f0;border-radius:18px;padding:12px;display:flex;align-items:center;gap:12px;">
+            <div style="width:72px;height:72px;border-radius:14px;background:#0f172a;display:flex;align-items:center;justify-content:center;font-size:32px;">
+              🚲
+            </div>
+            <div>
+              <h4 style="font-size:13px;font-weight:800;color:#0f172a;">Ninety percent new bicycles</h4>
+              <p style="font-size:11px;color:#64748b;margin:2px 0;">Graduate next year, use bicycle oneself, can bring dormitory directly.</p>
+              <span style="font-size:12px;font-weight:800;color:#1c64f2;">₹1,800 · BH-4</span>
+            </div>
+          </div>
+        </section>
+      </main>
+    </div>
+
+
+    <!-- ========================================================
+         SCREEN 3: GPS NAVIGATION (Reference Image 3 Exact Match)
+         ======================================================== -->
+    <div class="screen-view" id="screenMap">
+      <div class="map-screen-header">
+        <div style="display:flex;align-items:center;justify-content:space-between;margin-bottom:14px;">
+          <button style="background:none;border:none;color:#fff;font-size:18px;cursor:pointer;" onclick="CampusApp.showScreen('home')">←</button>
+          <span style="font-weight:700;font-size:14px;">Campus Navigation (LPURouter)</span>
+          <button style="background:rgba(255,255,255,0.2);border:none;color:#fff;font-size:11px;padding:4px 8px;border-radius:8px;cursor:pointer;font-weight:700;" onclick="CampusApp.showScreen('indoor')">🏢 Indoor</button>
+        </div>
+
+        <div class="map-route-input-pill">
+          <span style="width:9px;height:9px;border-radius:50%;background:#38bdf8;border:2px solid #fff;flex-shrink:0;"></span>
+          <input type="text" id="mapOriginField" value="Main Gate 1" onchange="CampusApp.calculateMobileRoute()">
+          <button style="background:none;border:none;color:#fff;font-size:14px;cursor:pointer;flex-shrink:0;" onclick="CampusApp.locateMobileUser()" title="Use GPS">🎯</button>
+        </div>
+
+        <div class="map-route-input-pill" style="margin-bottom:0;">
+          <span style="width:9px;height:9px;border-radius:50%;background:#f43f5e;border:2px solid #fff;flex-shrink:0;"></span>
+          <input type="text" id="mapDestField" value="38-405" placeholder="Search Block 38, 38-405, Library, BH-4..." onchange="CampusApp.calculateMobileRoute()">
+          <span style="cursor:pointer;flex-shrink:0;" onclick="CampusApp.swapDestinations()">⇅</span>
+        </div>
+
+        <div class="transit-selector-strip">
+          <div class="transit-pill active" onclick="CampusApp.setTransitMode(this, 'Walk', 1.2)">
+            <div class="transit-pill-icon">🚶‍♂️</div>
+            <div class="transit-pill-time" id="mobWalkEta">4 min</div>
+          </div>
+          <div class="transit-pill" onclick="CampusApp.setTransitMode(this, 'Cycle', 3.5)">
+            <div class="transit-pill-icon">🚲</div>
+            <div class="transit-pill-time" id="mobCycleEta">2 min</div>
+          </div>
+          <div class="transit-pill" onclick="CampusApp.setTransitMode(this, 'Shuttle', 6.0)">
+            <div class="transit-pill-icon">🚌</div>
+            <div class="transit-pill-time" id="mobShuttleEta">1 min</div>
+          </div>
+          <div class="transit-pill" onclick="CampusApp.openIndoorFromMap()">
+            <div class="transit-pill-icon">🏢</div>
+            <div class="transit-pill-time">Indoor</div>
+          </div>
+        </div>
+      </div>
+
+      <div class="map-viewport-mock">
+        <svg id="mobMapSvg" viewBox="0 0 412 235" width="100%" height="100%" fill="none">
+          <rect width="412" height="235" fill="#f1f5f9"/>
+          <path d="M-20 55 Q 200 72, 430 35" stroke="#ffffff" stroke-width="22" stroke-linecap="round"/>
+          <path d="M80 0 Q 100 120, 140 235" stroke="#ffffff" stroke-width="18" stroke-linecap="round"/>
+          <path d="M300 0 Q 280 110, 320 235" stroke="#ffffff" stroke-width="16" stroke-linecap="round"/>
+          <path d="M 100 185 L 180 148 L 220 110 L 280 70" stroke="#ea580c" stroke-width="5" stroke-linecap="round" stroke-dasharray="6 4"/>
+          <circle cx="100" cy="185" r="9" fill="#1c64f2" stroke="#ffffff" stroke-width="2.5"/>
+          <circle cx="280" cy="70" r="11" fill="#f43f5e" stroke="#ffffff" stroke-width="2.5"/>
+        </svg>
+        <button style="position:absolute;bottom:14px;right:14px;width:44px;height:44px;border-radius:50%;background:#ea580c;color:#fff;border:none;box-shadow:0 8px 24px rgba(234,88,12,0.4);display:flex;align-items:center;justify-content:center;cursor:pointer;" onclick="CampusApp.calculateMobileRoute()" title="Recalculate Route">
+          <svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.5"><polygon points="3 11 22 2 13 21 11 13 3 11"/></svg>
+        </button>
+      </div>
+
+      <div style="padding:14px 18px;">
+        <div style="background:#f8fafc;border:1px solid #e2e8f0;border-radius:16px;padding:12px;display:flex;align-items:center;justify-content:space-between;margin-bottom:10px;gap:8px;">
+          <div style="min-width:0;">
+            <div style="font-size:11px;color:#64748b;">Dijkstra Campus Graph Route:</div>
+            <strong style="font-size:13.5px;color:#0f172a;display:block;word-break:break-word;" id="mobRouteSummary">310 m (Main Gate 1 → Block 38)</strong>
+          </div>
+          <span style="font-size:13px;font-weight:800;color:#ea580c;flex-shrink:0;" id="transitDisplayTime">4 min</span>
+        </div>
+        <div id="mobRouteSteps" style="font-size:11px;color:#475569;display:flex;flex-direction:column;gap:4px;"></div>
+      </div>
+    </div>
+
+    <!-- ========================================================
+         SCREEN 3B: MOBILE INDOOR NAVIGATION (IndoorEngine)
+         ======================================================== -->
+    <div class="screen-view" id="screenIndoor">
+      <div class="map-screen-header" style="background:linear-gradient(135deg,#0f172a,#431407);padding-bottom:14px;">
+        <div style="display:flex;align-items:center;justify-content:space-between;margin-bottom:10px;">
+          <button style="background:none;border:none;color:#fff;font-size:18px;cursor:pointer;" onclick="CampusApp.showScreen('home')">←</button>
+          <span style="font-weight:800;font-size:14px;">Indoor Nav (A* vs Dijkstra)</span>
+          <button style="background:#ea580c;border:none;color:#fff;font-size:10px;padding:4px 8px;border-radius:8px;font-weight:800;cursor:pointer;" id="mobAlgoToggle" onclick="CampusApp.toggleMobileAlgo()">A*</button>
+        </div>
+        <div style="display:grid;grid-template-columns:1fr 1fr;gap:8px;">
+          <select id="mobIndBuilding" onchange="CampusApp.onMobBuildingChange(this.value)" style="width:100%;min-width:0;padding:6px 8px;border-radius:8px;border:none;font-size:11px;font-weight:700;background:#ffffff;color:#0f172a;">
+            <option value="block-38">Block 38 (CSE)</option>
+            <option value="block-34">Block 34 (Bus.)</option>
+            <option value="block-32">Block 32 (Poly.)</option>
+            <option value="block-35">Block 35 (Audi.)</option>
+            <option value="central-library">Central Library</option>
+            <option value="uni-mall">Uni-Mall</option>
+          </select>
+          <select id="mobIndDest" onchange="CampusApp.renderMobileIndoor()" style="width:100%;min-width:0;padding:6px 8px;border-radius:8px;border:none;font-size:11px;font-weight:700;background:#ffffff;color:#0f172a;"></select>
+        </div>
+      </div>
+      <div style="padding:12px;">
+        <div id="mobIndSvgWrap" style="width:100%;height:230px;background:#0f172a;border-radius:14px;overflow:hidden;margin-bottom:10px;"></div>
+        <div id="mobIndMetrics" style="background:#fff7ed;border:1px solid #fed7aa;border-radius:12px;padding:10px;font-size:11px;color:#9a3412;margin-bottom:10px;font-weight:700;"></div>
+        <div id="mobIndSteps" style="display:flex;flex-direction:column;gap:5px;font-size:11px;color:#334155;"></div>
+      </div>
+    </div>
+
+
+    <!-- ========================================================
+         SCREEN 4: CAMPUS CHAT (Reference Image 4 Exact Match)
+         ======================================================== -->
+    <div class="screen-view" id="screenChat">
+      <!-- Blue Curved Chat Header (Image 4) -->
+      <div class="chat-screen-header">
+        <button style="background:none;border:none;color:#fff;font-size:18px;cursor:pointer;" onclick="CampusApp.showScreen('home')">←</button>
+        <div style="text-align:center;">
+          <div style="font-size:14.5px;font-weight:800;">Support Team</div>
+          <div style="font-size:10.5px;opacity:0.85;">Online</div>
+        </div>
+        <div style="display:flex;gap:12px;font-size:18px;">
+          <span style="cursor:pointer;" onclick="CampusApp.notify('Starting Campus Video Call...')">📹</span>
+          <span style="cursor:pointer;" onclick="CampusApp.notify('Calling LPU Helpdesk...')">📞</span>
+        </div>
+      </div>
+
+      <div class="chat-bubble-row" id="chatBubbleHistory">
+        <div class="bubble outgoing">marketing tool is often.</div>
+        <div class="bubble outgoing">
+          <div>Here is the latest design system file:</div>
+          <div class="file-pill">
+            <span>📄</span>
+            <span>Style Sheet.zip (350.43 kb)</span>
+          </div>
+          <div style="font-size:9.5px;opacity:0.8;text-align:right;margin-top:4px;">Message sent 2:40 pm</div>
+        </div>
+        <div class="bubble incoming">
+          Thanks for the file sharing. That has ever been to a meeting, can recall the all familiar "passing" the business cards.
+          <div style="font-size:9.5px;color:#64748b;margin-top:4px;">Message seen 2:41 pm</div>
+        </div>
+      </div>
+
+      <!-- Chat Bottom Input (Image 4) -->
+      <div style="padding:10px 16px;border-top:1px solid #e2e8f0;display:flex;align-items:center;gap:10px;background:#ffffff;flex-shrink:0;">
+        <button style="background:none;border:none;font-size:22px;color:#1c64f2;cursor:pointer;" onclick="CampusApp.notify('Sharing campus location pin (Block 38)...')" title="Share Pin">+</button>
+        <input type="text" id="chatMessageInput" placeholder="You are most welcome. 😊" style="flex:1;min-width:0;border:none;outline:none;font-size:13.5px;color:#0f172a;">
+        <button style="width:36px;height:36px;border-radius:50%;background:#1c64f2;color:#fff;border:none;display:flex;align-items:center;justify-content:center;cursor:pointer;flex-shrink:0;" onclick="CampusApp.sendLiveMessage()" title="Send Message">
+          <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.5"><line x1="22" y1="2" x2="11" y2="13"/><polygon points="22 2 15 22 11 13 2 9 22 2"/></svg>
+        </button>
+      </div>
+    </div>
+
+
+    <!-- ========================================================
+         SCREEN 5: FACULTY PROFILE (Reference Image 2 Exact Match)
+         ======================================================== -->
+    <div class="screen-view" id="screenFaculty">
+      <!-- Dark Curved Header (Image 2) -->
+      <div class="faculty-screen-header">
+        <div style="display:flex;justify-content:space-between;align-items:center;">
+          <button style="background:none;border:none;color:#fff;font-size:18px;cursor:pointer;" onclick="CampusApp.showScreen('home')">←</button>
+          <span style="font-size:13.5px;font-weight:700;">Faculty Profile</span>
+          <span style="opacity:0;">←</span>
+        </div>
+        <div style="margin-top:8px;">
+          <h3 style="font-size:15px;font-weight:800;">Dr. A. Sharma</h3>
+          <p style="font-size:11px;color:#94a3b8;">Dean & Professor · Computer Science</p>
+        </div>
+        <div class="faculty-screen-avatar">AS</div>
+      </div>
+
+      <div style="padding-top:54px;padding-left:18px;padding-right:18px;padding-bottom:16px;">
+        <!-- Academic Network Icons (Image 2) -->
+        <div style="text-align:center;margin-bottom:14px;">
+          <span style="font-size:11px;font-weight:700;color:#64748b;text-transform:uppercase;letter-spacing:0.6px;">Academic Profiles</span>
+          <div style="display:flex;justify-content:center;gap:14px;margin-top:8px;font-size:14px;font-weight:700;">
+            <span onclick="CampusApp.notify('Opening LinkedIn Academic Profile...')" style="width:34px;height:34px;border-radius:8px;background:#f1f5f9;display:flex;align-items:center;justify-content:center;cursor:pointer;">in</span>
+            <span onclick="CampusApp.notify('Opening ResearchGate Publications...')" style="width:34px;height:34px;border-radius:8px;background:#f1f5f9;display:flex;align-items:center;justify-content:center;cursor:pointer;">RG</span>
+            <span onclick="CampusApp.notify('Opening Google Scholar Citations...')" style="width:34px;height:34px;border-radius:8px;background:#f1f5f9;display:flex;align-items:center;justify-content:center;cursor:pointer;">GS</span>
+            <span onclick="CampusApp.notify('Opening ORCID Researcher ID...')" style="width:34px;height:34px;border-radius:8px;background:#f1f5f9;display:flex;align-items:center;justify-content:center;cursor:pointer;">id</span>
+          </div>
+        </div>
+
+        <!-- Academic Info Table (Image 2) -->
+        <div class="faculty-academic-table">
+          <div class="fat-row">
+            <span class="fat-label">Degree</span>
+            <span class="fat-val">Ph.D. Computer Engineering</span>
+          </div>
+          <div class="fat-row">
+            <span class="fat-label">Alma Mater</span>
+            <span class="fat-val">IIT Delhi</span>
+          </div>
+          <div class="fat-row">
+            <span class="fat-label">General Domain</span>
+            <span class="fat-val">Computer Science</span>
+          </div>
+          <div class="fat-row">
+            <span class="fat-label">Specialization</span>
+            <span class="fat-val">Artificial Intelligence & Cloud</span>
+          </div>
+          <div class="fat-row">
+            <span class="fat-label">Office Cabin</span>
+            <span class="fat-val">Block 38 · Cabin 38-402</span>
+          </div>
+          <div class="fat-row">
+            <span class="fat-label">Office Hours</span>
+            <span class="fat-val" style="color:#1c64f2;">Mon & Thu 2:00 - 4:00 PM</span>
+          </div>
+        </div>
+
+        <button style="width:100%;padding:12px;background:#ea580c;color:#fff;border:none;border-radius:14px;font-weight:800;font-size:13px;cursor:pointer;margin-bottom:8px;" onclick="CampusApp.openIndoorRoom('38-402')">🧭 Navigate to Cabin 38-402</button><button style="width:100%;padding:12px;background:#0f172a;color:#fff;border:none;border-radius:14px;font-weight:700;font-size:13px;cursor:pointer;" onclick="CampusApp.notify('Opening Curriculum Vitae PDF...')">
+          Download Curriculum Vitae (CV)
+        </button>
+      </div>
+    </div>
+
+
+    <!-- ========================================================
+         SIGNATURE CURVED BOTTOM NAVIGATION BAR
+         (Pixel-matched to uploaded Reference Image 1 with Center FAB)
+         ======================================================== -->
+    <nav class="curved-bottom-nav">
+      <!-- 1. Home Tab -->
+      <button class="nav-tab-btn active" data-tab="home" onclick="CampusApp.showScreen('home')">
+        <span class="nav-tab-icon">
+          <svg width="22" height="22" viewBox="0 0 24 24" fill="currentColor">
+            <path d="M10 20v-6h4v6h5v-8h3L12 3 2 12h3v8z"/>
+          </svg>
+        </span>
+      </button>
+
+      <!-- 2. Explore / Circle Tab -->
+      <button class="nav-tab-btn" data-tab="circle" onclick="CampusApp.showScreen('circle')">
+        <span class="nav-tab-icon">
+          <svg width="22" height="22" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2">
+            <circle cx="12" cy="12" r="10"/>
+            <polygon points="16.24 7.76 14.12 14.12 7.76 16.24 9.88 9.88 16.24 7.76"/>
+          </svg>
+        </span>
+      </button>
+
+      <!-- 3. Center Floating Action Button (+) with Cutout Notch (Image 1) -->
+      <div class="center-fab-wrapper" onclick="CampusApp.showScreen('map')">
+        <div class="center-fab-inner">
+          <svg width="24" height="24" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.8" stroke-linecap="round">
+            <line x1="12" y1="5" x2="12" y2="19"/>
+            <line x1="5" y1="12" x2="19" y2="12"/>
+          </svg>
+        </div>
+      </div>
+
+      <!-- 4. Chat Tab with Unread Badge (Image 1) -->
+      <button class="nav-tab-btn" data-tab="chat" onclick="CampusApp.showScreen('chat')">
+        <span class="nav-badge-count">2</span>
+        <span class="nav-tab-icon">
+          <svg width="22" height="22" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2">
+            <path d="M21 15a2 2 0 0 1-2 2H7l-4 4V5a2 2 0 0 1 2-2h14a2 2 0 0 1 2 2z"/>
+          </svg>
+        </span>
+      </button>
+
+      <!-- 5. Profile Tab -->
+      <button class="nav-tab-btn" data-tab="faculty" onclick="CampusApp.showScreen('faculty')">
+        <span class="nav-tab-icon">
+          <svg width="22" height="22" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2">
+            <path d="M20 21v-2a4 4 0 0 0-4-4H8a4 4 0 0 0-4 4v2"/>
+            <circle cx="12" cy="7" r="4"/>
+          </svg>
+        </span>
+      </button>
+    </nav>
+
+  </div> <!-- End device-frame -->
+
+  <script src="src/lpuData.js"></script>
+  <script src="src/indoorGraph.js"></script>
+  <script src="src/routing.js"></script>
+  <script src="app.js"></script>
+</body>
+</html>
+

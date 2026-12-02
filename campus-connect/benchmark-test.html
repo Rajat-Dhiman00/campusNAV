@@ -1,0 +1,67 @@
+﻿<!DOCTYPE html>
+<html>
+<head><title>Indoor Navigation Benchmarks (6 LPU Buildings)</title></head>
+<body>
+<div id="results">Running benchmarks...</div>
+<script src="src/indoorGraph.js"></script>
+<script>
+  window.addEventListener('DOMContentLoaded', () => {
+    const engine = window.IndoorEngine;
+    if (!engine) {
+      document.getElementById('results').innerText = 'ERROR: IndoorEngine not loaded';
+      return;
+    }
+
+    const testPairs = [
+      { name: 'Block 38: Ground Entrance to Room 38-405 (OS Lab, Floor 4)', start: '38-0-ENT-MAIN', dest: '38-4-38-405', accessible: false },
+      { name: 'Block 38: Ground Entrance to Dr. Sharma Cabin (38-402, Floor 4)', start: '38-0-ENT-MAIN', dest: '38-4-38-402', accessible: false },
+      { name: 'Block 38: Accessible Ramp to Prof. Neha Kaur Cabin (38-405B, Step-Free)', start: '38-0-ENT-RAMP', dest: '38-4-38-405B', accessible: true },
+      { name: 'Block 34: Entrance to Dr. Gupta Cabin (34-305, Floor 3)', start: '34-0-ENT', dest: '34-3-305', accessible: false },
+      { name: 'Block 32: Entrance to Microcontroller Lab (32-302, Floor 3)', start: '32-0-ENT', dest: '32-3-302', accessible: false },
+      { name: 'Block 35: Auditorium Foyer to Exam Hall 35-101 (Floor 1)', start: '35-0-FOYER', dest: '35-1-101', accessible: false },
+      { name: 'Central Library: RFID Gate to Digital Library Lab (LIB-2F)', start: 'LIB-0-FOYER', dest: 'LIB-2-DIGI', accessible: true },
+      { name: 'Uni-Mall: Plaza Entrance to Sunset Terrace (MALL-3F)', start: 'MALL-0-ATRIUM', dest: 'MALL-3-TERRACE', accessible: true }
+    ];
+
+    const results = [];
+
+    for (const test of testPairs) {
+      const dRes = engine.dijkstra(test.start, test.dest, test.accessible);
+      const aRes = engine.aStar(test.start, test.dest, test.accessible);
+
+      const valid = dRes && aRes && dRes.path.length > 0 && aRes.path.length > 0;
+      const nodeSavings = valid ? (dRes.nodesExplored - aRes.nodesExplored) : 0;
+      const reductionPercent = valid && dRes.nodesExplored > 0 ? ((nodeSavings / dRes.nodesExplored) * 100).toFixed(1) : '0.0';
+      const distDiff = valid ? Math.abs(dRes.distance - aRes.distance).toFixed(2) : 'ERROR';
+
+      results.push({
+        testName: test.name,
+        startId: test.start,
+        destId: test.dest,
+        accessibleOnly: test.accessible,
+        valid,
+        dijkstra: dRes ? {
+          distanceM: dRes.distance,
+          nodesExplored: dRes.nodesExplored,
+          timeMs: dRes.timeMs,
+          pathLength: dRes.path.length,
+          stepsCount: dRes.steps.length
+        } : null,
+        aStar: aRes ? {
+          distanceM: aRes.distance,
+          nodesExplored: aRes.nodesExplored,
+          timeMs: aRes.timeMs,
+          pathLength: aRes.path.length,
+          stepsCount: aRes.steps.length
+        } : null,
+        searchSpaceReductionPercent: reductionPercent + '%',
+        pathOptimalityDeltaM: distDiff + 'm'
+      });
+    }
+
+    const output = JSON.stringify(results, null, 2);
+    document.getElementById('results').innerHTML = '<pre id="json-data">' + output + '</pre>';
+  });
+</script>
+</body>
+</html>

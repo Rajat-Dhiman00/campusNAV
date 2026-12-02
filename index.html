@@ -1,0 +1,22 @@
+<!doctype html>
+<html lang="en">
+  <head>
+    <meta charset="UTF-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+    <meta name="theme-color" content="#102b55" />
+    <meta name="description" content="LPU Campus Connect — campus navigation, people, groups and student services." />
+    <title>LPU Campus Connect</title>
+    <link rel="stylesheet" href="/lib/leaflet/leaflet.css" />
+
+    <script>
+      // Seamless fallback: If opened directly via file:// or without Vite dev server, redirect to the standalone build in campus-connect/
+      if (window.location.protocol === 'file:') {
+        window.location.replace('./campus-connect/index.html');
+      }
+    </script>
+  </head>
+  <body>
+    <div id="root"></div>
+    <script type="module" src="/src/main.tsx"></script>
+  </body>
+</html>
