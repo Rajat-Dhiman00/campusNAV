@@ -15,7 +15,6 @@ A comprehensive, production-ready university web application built to fulfill th
 ## 🌟 Core Modules
 
 ### 1. 🎓 UMS Academic & Faculty Hub
-- **Authentic Student Profile**: Alex Devgan (`Reg No: 12204892`, Section: `K22GF`, Semester 6, CGPA: 8.84, TGPA: 9.10).
 - **Interactive Timetable**: Monday–Saturday weekly schedule with clickable room codes (e.g. `38-405`, `34-201`, `38-301`) that automatically launch turn-by-turn indoor navigation to the exact room and floor.
 - **Course Attendance Tracker**: Real-time attendance percentage bars with an automated **Shortfall Warning Banner (<75% threshold)** for `INT219` (72%) and `MTH401` (74%), plus an interactive recovery calculator.
 - **Searchable Faculty Directory**: Filterable by School/Department (CSE, Business, Law, EEE, Pharmacy, Biotech) with cabin numbers, email copy, and a **"Navigate to Cabin"** button that links directly to the indoor floor plan.
